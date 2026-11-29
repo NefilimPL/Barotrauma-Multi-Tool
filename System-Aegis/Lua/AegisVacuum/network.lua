@@ -6,6 +6,13 @@ function M.install(G,E)
     local ids={};for id,action in ipairs(actions) do ids[action]=id end
     local pageSize=C.viewColumns*C.viewRows
     G.lastPoll=G.lastPoll or {}
+    local function salvageContext(ctx)
+        if not ctx.valid or not G.is(ctx.vacuum,C.pack) then return ctx end
+        local held=ctx.owner.Inventory.GetItemInLimbSlot(E.InvSlotType.RightHand)
+        if not G.is(held,C.vacuum) then return end
+        local equipped=G.context(held,ctx.owner)
+        if equipped.valid and equipped.pack==ctx.pack then return equipped end
+    end
     function G.normalizeView(view)
         view=view or {}
         local category='all'
@@ -37,7 +44,10 @@ function M.install(G,E)
         end
         if action=='withdraw' then return G.withdraw(ctx,target) end
         if action=='stack' then return G.withdrawStack(ctx,target) end
-        if action=='salvage' then return G.startSalvage(ctx) end
+        if action=='salvage' then
+            local equipped=salvageContext(ctx)
+            return equipped and G.startSalvage(equipped) or false
+        end
         if action=='filter' or action=='protect' or action=='allow' then
             if target~=0 and target~=1 then return false end
             local set=action=='filter' and G.setExcluded or action=='protect' and G.setProtected or G.setAllowed
@@ -103,7 +113,8 @@ function M.install(G,E)
         local present=false;for _,id in ipairs(packs) do if id==ctx.pack.ID then present=true end end
         if not present then packs[#packs+1]=ctx.pack.ID end
         local ticket=G.trashTicket and G.trashTicket(ctx)
-        return {vacuum=ctx.vacuum.ID,pack=ctx.pack.ID,packs=packs,charge=G.charge(ctx.vacuum),
+        local equipped=salvageContext(ctx)
+        return {vacuum=ctx.vacuum.ID,pack=ctx.pack.ID,packs=packs,charge=equipped and G.charge(equipped.vacuum) or 0,
             busy=G.jobs[ctx.pack]~=nil or G.pending[ctx.pack]~=nil,count=count,groups=#groups,
             salvage=G.salvageProgress and G.salvageProgress(ctx.pack),
             page=page,pages=math.min(65535,math.max(1,math.ceil(#rows/pageSize))),rows=selected,group=view.group,
