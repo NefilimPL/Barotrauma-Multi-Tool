@@ -5,6 +5,23 @@ local M={}
 local spawnTimeout=1
 function M.install(G,E)
     G.salvageResults={}
+    local hasLocationSeed
+    local function copyOwnership(product,item)
+        if hasLocationSeed==nil then
+            -- The Companion Update renamed the native item provenance fields.
+            hasLocationSeed=pcall(function() return item.OriginalLocationSeed end)
+        end
+        product.StolenDuringRound=item.StolenDuringRound
+        product.AllowStealing=item.AllowStealing
+        if hasLocationSeed then
+            product.OriginalLocationSeed=item.OriginalLocationSeed
+            product.SpawnedInNonPlayerOutpostOrSubmarine=item.SpawnedInNonPlayerOutpostOrSubmarine
+            product.AllowSellingIfSpawnedInCurrentOutpost=item.AllowSellingIfSpawnedInCurrentOutpost
+        else
+            product.OriginalOutpost=item.OriginalOutpost
+            product.SpawnedInCurrentOutpost=item.SpawnedInCurrentOutpost
+        end
+    end
     local function stopJob(job,phase)
         G.jobs[job.ctx.pack]=nil
         job.finalPhase=phase
@@ -128,10 +145,7 @@ function M.install(G,E)
                     return
                 end
                 tx.products[#tx.products+1]=product
-                product.StolenDuringRound=item.StolenDuringRound
-                product.AllowStealing=item.AllowStealing
-                product.OriginalOutpost=item.OriginalOutpost
-                product.SpawnedInCurrentOutpost=item.SpawnedInCurrentOutpost
+                copyOwnership(product,item)
                 release()
                 tx.remaining=tx.remaining-1
                 if tx.remaining==0 then finish(tx) end

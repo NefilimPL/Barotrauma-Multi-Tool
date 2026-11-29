@@ -47,6 +47,32 @@ class VacuumTransactionTests(LuaCase):
             queue[2]();assert(removed[source] and job.done==1 and not G.pending[pack])
         """)
 
+    def assert_products_inherit_ownership(self, modern):
+        self.lua.execute("""
+            local modern=...
+            local seed=modern and 'OriginalLocationSeed' or 'OriginalOutpost'
+            local spawned=modern and 'SpawnedInNonPlayerOutpostOrSubmarine' or 'SpawnedInCurrentOutpost'
+            source.Removed=false;source.StolenDuringRound=true;source.AllowStealing=false
+            source[seed]='item-home';source[spawned]=true
+            if modern then source.AllowSellingIfSpawnedInCurrentOutpost=true end
+            setmetatable(source,{__index=function(_,name) error('unknown native item field '..name) end})
+
+            G.processSalvage(job)
+            local first,second=queue[1](),queue[2]()
+            assert(job.done==1 and removed[source] and not G.pending[pack])
+            for _,product in ipairs({first,second}) do
+                assert(product[seed]=='item-home' and product[spawned]==true)
+                assert(product.StolenDuringRound==true and product.AllowStealing==false)
+                if modern then assert(product.AllowSellingIfSpawnedInCurrentOutpost==true) end
+            end
+        """, modern)
+
+    def test_products_inherit_ownership_after_the_companion_update(self):
+        self.assert_products_inherit_ownership(modern=True)
+
+    def test_products_inherit_legacy_outpost_ownership(self):
+        self.assert_products_inherit_ownership(modern=False)
+
     def test_missing_spawn_callback_unlocks_pack_and_rolls_back_partial_output(self):
         self.lua.execute("""
             local outstanding=0
