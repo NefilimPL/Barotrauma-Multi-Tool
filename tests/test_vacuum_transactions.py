@@ -13,7 +13,7 @@ class VacuumTransactionTests(LuaCase):
                     OutConditionMin=1,OutConditionMax=1,RequiredOtherItem={},Commonness=1,
                     IsValidDeconstructor=function() return true end}}}}
             loot={source};queue={};removed={};children={}
-            G={alive=true,pending={},jobs={},reserved={}}
+            G={alive=true,now=0,pending={},jobs={},reserved={}}
             G.context=function() return ctx end
             G.is=function(item,id) return item==vacuum and id==C.vacuum end
             G.charge=function() return battery.Condition end
@@ -45,6 +45,32 @@ class VacuumTransactionTests(LuaCase):
             assert(#queue==2 and not removed[source] and G.pending[pack])
             queue[1]();assert(not removed[source])
             queue[2]();assert(removed[source] and job.done==1 and not G.pending[pack])
+        """)
+
+    def test_missing_spawn_callback_unlocks_pack_and_rolls_back_partial_output(self):
+        self.lua.execute("""
+            local outstanding=0
+            G.reserveSpawns=function(count)
+                outstanding=outstanding+count
+                return function(amount) outstanding=outstanding-(amount or 1) end
+            end
+            G.processSalvage(job)
+            local first=queue[1]()
+            G.processSalvage(job)
+            assert(G.pending[pack] and not removed[first], 'job aborted while callbacks can still arrive')
+            G.now=10
+            G.processSalvage(job)
+            assert(not G.jobs[pack] and not G.pending[pack], 'backpack is still busy')
+            assert(not G.reserved[source] and not removed[source] and removed[first])
+            assert(battery.Condition==50 and outstanding==0)
+            assert(G.salvageProgress(pack).phase=='interrupted')
+
+            assert(G.startSalvage(ctx))
+            G.processSalvage(G.jobs[pack])
+            local nextTransaction=G.pending[pack]
+            assert(nextTransaction and outstanding==2)
+            local late=queue[2]()
+            assert(removed[late] and G.pending[pack]==nextTransaction and outstanding==2)
         """)
 
     def test_salvage_effect_only_plays_after_successful_commit(self):
@@ -144,7 +170,8 @@ class VacuumTransactionTests(LuaCase):
             G.processSalvage(job)
             ctx.valid=false;G.processSalvage(job)
             assert(G.salvageProgress(pack).phase=='interrupted')
-            G.salvageResults={};G.pending[pack].cancelled=true
+            G.cancelSalvage();G.salvageResults={}
+            assert(not G.pending[pack] and not G.reserved[source],'reset left the pack reserved')
             queue[1]();queue[2]()
             assert(G.salvageProgress(pack)==nil,'old callback restored reset status')
             assert(not removed[source] and battery.Condition==50)

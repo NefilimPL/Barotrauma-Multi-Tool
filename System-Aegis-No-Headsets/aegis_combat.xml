@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <Items>
-  <Item identifier="aegiscombattool" name="Aegis combat multitool" category="Equipment,Weapon" tags="tool,weapon,weldingequipment,cuttingequipment,electricalrepairtool,mechanicalrepairtool,screwdriver,wrench,fireextinguisher,crowbaritem,provocative" cargocontaineridentifier="metalcrate" scale="0.068" maxstacksize="1" requireaimtouse="true" impactsoundtag="impact_metal_heavy">
+  <Item identifier="aegiscombattool" name="Aegis combat multitool" category="Equipment,Weapon" tags="tool,weapon,mediumitem,mountableweapon,weldingequipment,cuttingequipment,electricalrepairtool,mechanicalrepairtool,screwdriver,wrench,fireextinguisher,crowbaritem,provocative" cargocontaineridentifier="metalcrate" scale="0.068" maxstacksize="1" requireaimtouse="true" impactsoundtag="impact_metal_heavy">
     <Price baseprice="2000" sold="true" minavailable="1" maxavailable="2">
       <Price storeidentifier="merchantoutpost" multiplier="1.0" />
       <Price storeidentifier="merchantcity" multiplier="1.0" />

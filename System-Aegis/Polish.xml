@@ -20,7 +20,7 @@
   <aegisvacuum.rule.allow>Odblokuj (!)</aegisvacuum.rule.allow>
   <aegisvacuum.rulehelp.filter>Czerwone oznaczenie wyklucza ten typ z automatycznego zbierania.</aegisvacuum.rulehelp.filter>
   <aegisvacuum.rulehelp.protect>Zielone oznaczenie chroni ten typ przed rozbiórką i wyrzuceniem do kosza.</aegisvacuum.rulehelp.protect>
-  <aegisvacuum.rulehelp.allow>Zezwala na zbieranie i wkładanie przedmiotów takich jak odczepiona ruda. Nadal obowiązują dostęp, przytwierdzenie i reguła Ignoruj przy zbieraniu.</aegisvacuum.rulehelp.allow>
+  <aegisvacuum.rulehelp.allow>Zdejmuje domyślną blokadę podnoszenia tego typu. Nadal obowiązują dostęp, przytwierdzenie i reguła Ignoruj przy zbieraniu. Wydobytą rudę można zbierać domyślnie.</aegisvacuum.rulehelp.allow>
   <aegisvacuum.protected>Chroniony przed rozbiórką i koszem.</aegisvacuum.protected>
   <aegisvacuum.allowed>Domyślny filtr tego typu jest odblokowany.</aegisvacuum.allowed>
   <aegisvacuum.included>Zbieranie włączone. Kliknij, aby pomijać ten typ.</aegisvacuum.included>

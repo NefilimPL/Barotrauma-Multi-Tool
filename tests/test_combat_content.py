@@ -6,6 +6,14 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 class CombatContentTests(unittest.TestCase):
+    def test_combat_tool_matches_vanilla_storage_and_weapon_mount_tags(self):
+        for package in ('System-Aegis', 'System-Aegis-No-Headsets'):
+            with self.subTest(package=package):
+                item=ET.parse(ROOT/package/'aegis_combat.xml').getroot().find('Item')
+                tags=set(item.get('tags').split(','))
+                self.assertTrue(tags & {'smallitem', 'mediumitem'}, 'standard cabinets and crates reject the tool')
+                self.assertIn('mountableweapon', tags, 'weapon holder rejects the tool')
+
     def test_aiming_has_native_crosshair_and_hud_enabled(self):
         item=ET.parse(ROOT/'System-Aegis/aegis_combat.xml').getroot().find('Item')
         ranged=item.find('RangedWeapon')

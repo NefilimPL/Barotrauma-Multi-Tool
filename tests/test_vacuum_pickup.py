@@ -48,15 +48,40 @@ class VacuumPickupTests(LuaCase):
     def test_subclasses_of_pickable_are_supported(self):
         self.lua.execute("assert(G.portable(item));assert(G.pickupTarget(item,ctx)==item)")
 
-    def test_override_accepts_only_detached_accessible_ore_and_keeps_red_pickup_rule(self):
+    def test_mined_bornite_can_be_collected_and_manually_stored_by_default(self):
         self.lua.execute("""
-            item.id='chalcopyrite';pick.PickingTime=3.402823466e38
+            item.ID=2;item.id='bornite';pick.Name='Holdable';pick.PickingTime=3.402823466e38
+            local resource={Name='LevelResource',Attached=true}
+            item.Components={resource,pick}
+            pick.IsAttached=true
+            ctx.owner.type='Barotrauma.Character'
+            ctx.pack={Tags=''};ctx.valid=true;G.jobs={};G.pending={};G.reserved={}
+            E.Entity={FindEntityByID=function(id) if id==item.ID then return item end end}
+            G.insert=function(pack,ore) ore.ParentInventory={Owner=pack};return true end
+            require('AegisVacuum.filters').install(G,E)
+            require('AegisVacuum.manual').install(G,E)
+            assert(not G.pickupTarget(item,ctx) and not G.safeStorageInput(item,ctx))
+
+            -- Cutting detaches the ore, but the game keeps the sentinel picking time.
+            resource.Attached=false;pick.IsAttached=false
+            assert(G.pickupTarget(item,ctx)==item,'mined Bornite is skipped without an override')
+            ctx.pack.Tags='aegis.vacuum.exclude.bornite'
+            assert(not G.pickupTarget(item,ctx),'Ignore no longer applies after cutting')
+            item.ParentInventory={Owner=ctx.owner,Locked=true}
+            assert(not G.insertBatch(ctx,{item.ID}),'moved ore from a locked inventory')
+            item.ParentInventory.Locked=false
+            assert(G.insertBatch(ctx,{item.ID}) and item.ParentInventory.Owner==ctx.pack)
+        """)
+
+    def test_override_respects_attachment_access_and_red_pickup_rule(self):
+        self.lua.execute("""
+            item.id='sample';pick.PickingTime=3.402823466e38
             ctx.pack={Tags=''};G.jobs={};G.pending={}
             require('AegisVacuum.filters').install(G,E)
             assert(not G.safeStorageInput(item,ctx) and not G.pickupTarget(item,ctx))
-            ctx.pack.Tags='aegis.vacuum.allow.chalcopyrite'
+            ctx.pack.Tags='aegis.vacuum.allow.sample'
             assert(G.safeStorageInput(item,ctx) and G.pickupTarget(item,ctx)==item)
-            ctx.pack.Tags=ctx.pack.Tags..',aegis.vacuum.exclude.chalcopyrite'
+            ctx.pack.Tags=ctx.pack.Tags..',aegis.vacuum.exclude.sample'
             assert(G.safeStorageInput(item,ctx) and not G.pickupTarget(item,ctx))
             pick.IsAttached=true;assert(not G.safeStorageInput(item,ctx))
             pick.IsAttached=false;item.ParentInventory={Locked=true};assert(not G.safeStorageInput(item,ctx))

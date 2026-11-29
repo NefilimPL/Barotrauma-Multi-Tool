@@ -20,7 +20,7 @@ class VacuumStorageCacheTests(LuaCase):
             pack.OwnInventory=inventory(pack,{page})
             page.ParentInventory=pack.OwnInventory;page.OwnInventory=inventory(page,{a,b})
             a.ParentInventory=page.OwnInventory;b.ParentInventory=page.OwnInventory
-            G={reserved={},pending={},jobs={},authoritative=true,
+            G={now=0,reserved={},pending={},jobs={},authoritative=true,
                 id=function(i) idReads=idReads+1;return i.kind end,
                 is=function(i,id) return i and not i.Removed and i.kind==id end,
                 patch=function(name,class,method,fn) hooks[name]=fn end}
