@@ -1,7 +1,17 @@
-from lua_support import LuaCase
+from xml.etree import ElementTree as ET
+
+from lua_support import ROOT, LuaCase
 
 
 class CombatAdapterTests(LuaCase):
+    def test_handheld_welding_ray_can_hit_the_fixture_of_a_broken_wall(self):
+        for mod in ('System-Aegis', 'System-Aegis-No-Headsets'):
+            for filename in ('aegis_combat.xml', 'aegis_tools.xml'):
+                for tool in ET.parse(ROOT / mod / filename).getroot().iter('RepairTool'):
+                    if float(tool.get('structurefixamount', '0')) > 0:
+                        with self.subTest(mod=mod, filename=filename):
+                            self.assertNotEqual(tool.get('repairthroughholes', 'false').lower(), 'true')
+
     def test_shield_and_shot_spend_the_same_physical_source(self):
         self.lua.execute('insert(0,20,false);insert(1,60,true);G.spend(gun,0,1);G.shieldDebit(gun,4)')
         self.assertEqual(self.lua.eval('gun.OwnInventory.GetItemAt(0).Condition'),15)
@@ -183,3 +193,54 @@ class CombatAdapterTests(LuaCase):
             result=G.findShield({x=20,y=0},{x=0,y=0},nil,nil)
         ''')
         self.assertIsNone(self.lua.globals().result)
+
+
+class LeakReachTests(LuaCase):
+    def test_bot_uses_the_engines_reach_api_for_near_and_far_leaks(self):
+        self.lua.execute('''
+            local act,added,called
+            local gun,tool={}, {Name='RepairTool'}
+            gun.Components={tool}
+            local bot={Inventory={FindItemByTag=function() return gun end},
+                AnimController={AimSourceWorldPos={}}}
+            local range=240
+            local function check(useModern)
+                local reach=function(character) assert(character==bot);called=useModern and 'tool' or 'legacy';return range end
+                tool.CalculateReach=useModern and reach or nil
+                local legacy=setmetatable({}, {__index=function(_,key)
+                    if useModern then error('cannot access field '..key..' of AIObjectiveFixLeak') end
+                    return function(component,character) assert(component==tool);return reach(character) end
+                end})
+                local E={AIObjectiveFixLeak=legacy,Identifier={Empty={}},
+                    LuaUserData={HasMember=function(o,key) return o[key]~=nil end},
+                    AIObjectiveGoTo=function() return {kind='move'} end,
+                    AIObjectiveOperateItem=function(component)
+                        assert(component==tool);return {kind='weld'}
+                    end}
+                local G={isWeapon=function(item) return item==gun end,canSpend=function() return true end,
+                    powered=function() return true end,patch=function(id,_,_,fn)
+                        if id=='ai-electric-welder' then act=fn end
+                    end}
+                require('AegisCombat.ai').install(G,E)
+                local distance=range-1
+                local point=setmetatable({}, {__sub=function()
+                    return {LengthSquared=function() return distance*distance end}
+                end})
+                local o={character=bot,Leak={WorldPosition=point,Open=1},
+                    AddSubObjective=function(child) added=child end}
+                local p={}
+                act(o,p)
+                assert(p.PreventExecution and added.kind=='weld')
+                assert(called==(useModern and 'tool' or 'legacy'))
+                distance=range+1
+                act(o,{})
+                assert(added.kind=='move' and added.UseDistanceRelativeToAimSourcePos
+                    and added.CloseEnough==range*.9)
+            end
+            check(true)
+            check(false)
+        ''')
+
+
+class ModularLeakReachTests(LeakReachTests):
+    mod_directory = 'System-Aegis-No-Headsets'

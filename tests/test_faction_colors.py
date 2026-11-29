@@ -140,7 +140,7 @@ class FactionRenderingTests(unittest.TestCase):
             local function v(x,y) return {X=x,Y=y} end
             local function part(id) return {Condition=100,Prefab={Identifier={Value=id}}} end
             suit=part('aegisservosuitdescendens');arm=part('aegisservomodulecoalition');motor=part('aegisimpellermodulehusk')
-            owner={};state={owner=owner,mode='off',hasArm=true,hasImpeller=true}
+            owner={AnimController={Limbs={}}};state={owner=owner,mode='off',hasArm=true,hasImpeller=true}
             package.loaded['AegisSuit.lights']={install=function(g) g.removeLights=function() end end}
             package.loaded['AegisSuit.ui']={install=function(g) g.disposeSuitUI=function() end end}
             local function sprite(path,origin)
@@ -149,7 +149,7 @@ class FactionRenderingTests(unittest.TestCase):
                 s.Remove=function() s.removed=true end
                 sprites[#sprites+1]=s;return s
             end
-            E={Sprite=sprite,Vector2=v,Color={White={}},printerror=function() end,
+            E={Sprite=sprite,Vector2=v,Color={White={}},LuaUserData={CreateEnumTable=function() return {None=0} end},printerror=function() end,
                 Rectangle=function(x,y,w,h) return {X=x,Y=y,Width=w,Height=h} end,
                 GUI={GUI={Canvas={Rect={Width=800,Height=600}},DrawLine=function() end}}}
             G={now=1,authoritative=true,states={[suit]=state},
@@ -301,31 +301,16 @@ class FactionFrameTests(unittest.TestCase):
                     self.assertIsNotNone(foot, (identifier, limb))
                     self.assertEqual(float(foot.get('rotation', '0')), 0, (identifier, limb))
 
-    def test_coalition_chest_and_shoulder_emblems_use_the_game_faction_icon(self):
+    def test_coalition_shoulders_share_the_atlas_without_separate_badges(self):
         suit = ET.parse(MOD / 'aegis_factions.xml').find("Item[@identifier='aegisservosuitcoalition']")
-        for name, limb, plate_depth, bounds in (
-            ('Coalition emblem', 'Torso', .06, (64, 37, 114, 73)),
-            ('Coalition emblem RightArm', 'RightArm', .02, (40, 9, 92, 54)),
-            ('Coalition emblem LeftArm', 'LeftArm', .14, (40, 9, 92, 54)),
-        ):
-            badge = suit.find(f"Wearable/sprite[@name='{name}']")
-            self.assertEqual(badge.get('limb'), limb)
-            self.assertEqual(badge.get('texture'), 'Content/UI/CampaignUIAtlas2.png')
-            self.assertEqual(badge.get('sourcerect'), '143,523,94,113')
-            self.assertEqual(badge.get('inheritlimbdepth'), 'false')
-            self.assertAlmostEqual(float(badge.get('depth')), plate_depth - .001)
-            plate = suit.find(f"Wearable/sprite[@name='Aegis {limb}']")
-            _, _, plate_width, plate_height = map(int, plate.get('sourcerect').split(','))
-            _, _, badge_width, badge_height = map(int, badge.get('sourcerect').split(','))
-            plate_x, plate_y = map(float, plate.get('origin').split(','))
-            badge_x, badge_y = map(float, badge.get('origin').split(','))
-            scale = float(badge.get('scale')) / float(plate.get('scale'))
-            left = plate_width * plate_x - badge_width * badge_x * scale
-            top = plate_height * plate_y - badge_height * badge_y * scale
-            self.assertGreaterEqual(left, bounds[0], name)
-            self.assertGreaterEqual(top, bounds[1], name)
-            self.assertLessEqual(left + badge_width * scale, bounds[2], name)
-            self.assertLessEqual(top + badge_height * scale, bounds[3], name)
+        atlas = '%ModDir%/' + self.factions.path('coalition', 'atlas')
+        plates = {}
+        for limb in ('LeftArm', 'RightArm', 'Torso'):
+            sprites = [node for node in suit.findall('Wearable/sprite') if node.get('limb') == limb]
+            self.assertEqual([node.get('name') for node in sprites], [f'Aegis {limb}'])
+            self.assertEqual(sprites[0].get('texture'), atlas)
+            plates[limb] = sprites[0].get('sourcerect')
+        self.assertEqual(plates['LeftArm'], plates['RightArm'])
 
 
 class FactionSalesTests(unittest.TestCase):
