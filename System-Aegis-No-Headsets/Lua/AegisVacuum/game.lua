@@ -113,7 +113,7 @@ function M.new(E)
     end
     function G.reset()
         if G.closePanel then G.closePanel() end
-        for _,tx in pairs(G.pending) do tx.cancelled=true end
+        if G.cancelSalvage then G.cancelSalvage() end
         G.states={};G.jobs={};G.selected={};G.reserved={};G.lastRequest={};G.lastPoll={}
         G.salvageResults={}
         if G.clearStorageCache then G.clearStorageCache() end

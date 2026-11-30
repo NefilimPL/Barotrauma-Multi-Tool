@@ -139,7 +139,7 @@ function M.install(G,E)
         packButton.Visible=#s.packs>1
         search.RectTransform.RelativeSize=E.Vector2(packButton.Visible and .63 or .92,.055)
         pageLabel.Text=string.format('%d / %d',s.page+1,s.pages)
-        salvageButton.Enabled=not view.filters and G.is(vacuum,C.vacuum) and not s.busy and s.charge>0
+        salvageButton.Enabled=not view.filters and not s.busy and s.charge>0
         cells={};selectedRow=nil
         if view.filters then renderRules(s);updateActions();return end
         for index=1,C.viewColumns*C.viewRows do
@@ -295,7 +295,7 @@ function M.install(G,E)
         end)
         looseButton.ToolTip=text('loosehelp')
         salvageButton=button(panel.RectTransform,.04,.94,.92,.04,text('salvage'),function() request('salvage') end)
-        salvageButton.Enabled=G.is(item,C.vacuum)
+        salvageButton.Enabled=false
         salvageButton.ToolTip=text('salvagehelp')
         request()
         return panel

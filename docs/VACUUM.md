@@ -71,8 +71,9 @@ jakość, baterie, butle i zawartość pozostają przy konkretnych egzemplarzach
 - **Filtry** otwierają katalog typów ze wszystkich załadowanych modów. Wybierz
   regułę pod siatką i kliknij ikonę. **Ignoruj (-)** oznacza typ na czerwono
   i pomija go przy zasysaniu. **Chroń (O)** oznacza typ na zielono i zabezpiecza
-  go przed rozbiórką i koszem. **Odblokuj (!)** dopuszcza m.in. odczepioną rudę
-  do zasysania i ręcznego wkładania. Sprawdzanie dostępu, slotu i przytwierdzenia
+  go przed rozbiórką i koszem. **Odblokuj (!)** zdejmuje domyślną blokadę
+  podnoszenia danego typu. Odciętą rudę można zasysać i wkładać ręcznie
+  przy domyślnych ustawieniach. Sprawdzanie dostępu, slotu i przytwierdzenia
   działa także po odblokowaniu. Wyszukiwarka i kategorie działają w katalogu.
   Jeśli worek lub skrzynka zawiera wykluczony przedmiot,
   pozostaje na miejscu, a odkurzacz pobiera tylko dozwoloną zawartość.

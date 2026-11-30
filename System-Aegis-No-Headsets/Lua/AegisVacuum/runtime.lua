@@ -72,8 +72,12 @@ function M.install(G,E)
         U.each(item.Components,function(component)
             if E.LuaUserData.IsTargetType(component,'Barotrauma.Items.Components.Pickable') then pick=component end
         end)
-        return pick and pick.CanBePicked and not pick.IsAttached
-            and (pick.PickingTime<2147483647 or (G.filterRules and G.filterRules(pack).allowed[G.id(item)]))
+        if not pick or not pick.CanBePicked or pick.IsAttached then return false end
+        if pick.PickingTime<2147483647 then return true end
+        -- Mined level resources retain the native picking-time sentinel after detaching.
+        local resource=U.component(item,'LevelResource')
+        if resource then return resource.Attached==false end
+        return G.filterRules and G.filterRules(pack).allowed[G.id(item)]
     end
     local function safeContents(item,ctx,seen,budget,pageAllowed)
         if seen[item] or budget.count>=C.pickupTreeLimit then return false end

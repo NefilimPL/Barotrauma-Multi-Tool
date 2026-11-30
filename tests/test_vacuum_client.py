@@ -142,6 +142,21 @@ class VacuumClientTests(LuaCase):
             assert(requests[#requests].item==pack)
         """)
 
+    def test_open_backpack_can_salvage_after_equipping_vacuum(self):
+        self.lua.execute("""
+            local panel=G.openPanel(pack)
+            local s={vacuum=pack.ID,pack=pack.ID,charge=0,groups=3,count=9,busy=false,
+                page=0,pages=1,packs={pack.ID},rows={}}
+            G.onSnapshot(s)
+            local salvage=button('aegisvacuum.salvage')
+            assert(not salvage.Enabled)
+            held=vacuum;G.now=1;G.updateClient()
+            s.charge=99.2;G.onSnapshot(s)
+            assert(panel.Visible and salvage.Enabled,'equipping the vacuum left the open pack unable to salvage')
+            salvage.OnClicked()
+            assert(requests[#requests].action=='salvage' and requests[#requests].item==pack)
+        """)
+
     def test_right_click_on_own_pack_opens_its_window(self):
         self.lua.execute("""
             E.Inventory.SelectedSlot={Item=pack};rightClick=true;G.updateClient()

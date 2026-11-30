@@ -132,6 +132,29 @@ class VacuumNetworkTests(VacuumAdapterTests):
             assert(calls==1)
         """)
 
+    def test_pack_snapshot_and_salvage_use_equipped_vacuum_for_the_same_pack(self):
+        self.lua.execute("""
+            local opened=G.context(pack,owner)
+            G.startSalvage=function(ctx)
+                assert(ctx.valid and ctx.vacuum==vacuum and ctx.pack==pack)
+                calls=calls+1;return true
+            end
+            assert(G.snapshot(opened,{}).charge==G.charge(vacuum),'open backpack did not report available power')
+            assert(G.handleRequest({Character=owner},'salvage',pack,0,{}) and calls==1)
+
+            owner.hands.left=nil;G.now=1
+            assert(G.snapshot(opened,{}).charge==0)
+            assert(not G.handleRequest({Character=owner},'salvage',pack,0,{}) and calls==1)
+            owner.hands.left=vacuum;G.now=2
+            local other={ID=99,Prefab={Identifier='aegisvacuumpack'},Condition=100,
+                OwnInventory={},ParentInventory=owner.Inventory}
+            owner.Inventory.AllItems={pack,other,vacuum}
+            G.selected[vacuum.ID]=other.ID
+            assert(G.snapshot(opened,{}).charge==0)
+            assert(not G.handleRequest({Character=owner},'salvage',pack,0,{}) and calls==1,
+                'salvage used a different backpack than the one shown in the panel')
+        """)
+
     def test_background_poll_does_not_swallow_a_stack_click(self):
         self.lua.execute("""
             G.withdrawStack=function() calls=calls+1;return true end

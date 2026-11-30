@@ -20,7 +20,7 @@
   <aegisvacuum.rule.allow>Allow (!)</aegisvacuum.rule.allow>
   <aegisvacuum.rulehelp.filter>Red marks exclude this item type from automatic pickup.</aegisvacuum.rulehelp.filter>
   <aegisvacuum.rulehelp.protect>Green marks protect this item type from salvaging and trashing.</aegisvacuum.rulehelp.protect>
-  <aegisvacuum.rulehelp.allow>Allow pickup and manual insertion of items like detached ore. Access and attachment checks still apply, as does the Ignore rule during pickup.</aegisvacuum.rulehelp.allow>
+  <aegisvacuum.rulehelp.allow>Override the default pickup restriction for this type. Access and attachment checks still apply, as does the Ignore rule during pickup. Mined ore is allowed by default.</aegisvacuum.rulehelp.allow>
   <aegisvacuum.protected>Protected from salvaging and trashing.</aegisvacuum.protected>
   <aegisvacuum.allowed>Default filter overridden for this item type.</aegisvacuum.allowed>
   <aegisvacuum.included>Pickup enabled. Click to exclude this item type.</aegisvacuum.included>

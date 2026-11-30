@@ -2,8 +2,26 @@ local Core=require('AegisVacuum.core')
 local Recipes=require('AegisVacuum.recipes')
 local C=Core.config
 local M={}
+local spawnTimeout=1
 function M.install(G,E)
     G.salvageResults={}
+    local hasLocationSeed
+    local function copyOwnership(product,item)
+        if hasLocationSeed==nil then
+            -- The Companion Update renamed the native item provenance fields.
+            hasLocationSeed=pcall(function() return item.OriginalLocationSeed end)
+        end
+        product.StolenDuringRound=item.StolenDuringRound
+        product.AllowStealing=item.AllowStealing
+        if hasLocationSeed then
+            product.OriginalLocationSeed=item.OriginalLocationSeed
+            product.SpawnedInNonPlayerOutpostOrSubmarine=item.SpawnedInNonPlayerOutpostOrSubmarine
+            product.AllowSellingIfSpawnedInCurrentOutpost=item.AllowSellingIfSpawnedInCurrentOutpost
+        else
+            product.OriginalOutpost=item.OriginalOutpost
+            product.SpawnedInCurrentOutpost=item.SpawnedInCurrentOutpost
+        end
+    end
     local function stopJob(job,phase)
         G.jobs[job.ctx.pack]=nil
         job.finalPhase=phase
@@ -13,7 +31,7 @@ function M.install(G,E)
     function G.salvageProgress(pack)
         local job=G.jobs[pack]
         if job then return {total=#job.items,processed=job.done+job.skipped,done=job.done,skipped=job.skipped,
-            phase=G.pending[pack] and 'products' or job.waiting or 'working'} end
+            phase=job.finalPhase or (G.pending[pack] and 'products') or job.waiting or 'working'} end
         return G.salvageResults[pack]
     end
     function G.startSalvage(ctx)
@@ -34,8 +52,9 @@ function M.install(G,E)
         end
     end
     local function finish(tx)
-        local ctx=G.context(tx.ctx.vacuum,tx.ctx.owner)
-        local valid=G.alive and not tx.cancelled and ctx.valid and ctx.pack==tx.ctx.pack
+        local pack=tx.ctx.pack
+        local ctx=G.alive and not tx.cancelled and not tx.job.finalPhase and G.context(tx.ctx.vacuum,tx.ctx.owner)
+        local valid=ctx and ctx.valid and ctx.pack==pack
             and not tx.item.Removed and G.has(ctx.pack,tx.item)
         for _,p in ipairs(tx.products) do
             if p.Removed or not G.has(tx.ctx.pack,p) then valid=false end
@@ -45,15 +64,39 @@ function M.install(G,E)
             -- only complete source or complete products survive a campaign save.
             E.Entity.Spawner.AddItemToRemoveQueue(tx.item)
             tx.job.done=tx.job.done+1
-            if G.salvageEffect then G.salvageEffect(tx.ctx.vacuum) end
         else rollback(tx);tx.job.skipped=tx.job.skipped+1 end
-        G.reserved[tx.item]=nil;G.pending[tx.ctx.pack]=nil
-        if tx.job.finalPhase and not tx.cancelled and G.alive then stopJob(tx.job,tx.job.finalPhase) end
+        G.reserved[tx.item]=nil;G.pending[pack]=nil
+        if tx.cancelled then G.jobs[pack]=nil
+        elseif tx.job.finalPhase and G.alive then stopJob(tx.job,tx.job.finalPhase) end
+        if valid and G.salvageEffect then G.salvageEffect(tx.ctx.vacuum) end
+    end
+    local function expire(tx)
+        tx.expired=true
+        tx.release(tx.remaining)
+        finish(tx)
+    end
+    function G.cancelSalvage()
+        for _,tx in pairs(G.pending) do
+            if tx.job then
+                tx.cancelled=true
+                expire(tx)
+            end
+        end
     end
     function G.processSalvage(job)
+        local pending=G.pending[job.ctx.pack]
+        -- Native spawns rejected by the destination can omit the callback.
+        if pending and G.now>=pending.deadline then
+            job.finalPhase='interrupted'
+            expire(pending)
+            return
+        end
         local ctx=G.context(job.ctx.vacuum,job.ctx.owner)
-        if not ctx.valid or ctx.pack~=job.ctx.pack then stopJob(job,'interrupted');return end
-        if G.pending[ctx.pack] then return end
+        if not ctx.valid or ctx.pack~=job.ctx.pack then
+            if pending then job.finalPhase='interrupted' else stopJob(job,'interrupted') end
+            return
+        end
+        if pending then return end
         if not job.items[job.index] then stopJob(job,job.noSpace and 'full' or 'complete');return end
         if G.charge(ctx.vacuum)<C.salvageCost then stopJob(job,'power');return end
         local item,plan
@@ -92,17 +135,20 @@ function M.install(G,E)
         if not release then stopJob(job,'full');return end
         local before=battery.Condition
         if not G.spend(ctx.vacuum,C.salvageCost) then release(#plan);return end
-        local tx={ctx=ctx,item=item,job=job,battery=battery,debit=before-battery.Condition,products={},expected=#plan}
+        local tx={ctx=ctx,item=item,job=job,battery=battery,debit=before-battery.Condition,products={},
+            release=release,remaining=#plan,deadline=G.now+spawnTimeout}
         G.pending[ctx.pack]=tx;G.reserved[item]=true;job.index=job.index+1
         for i,p in ipairs(plan) do
             E.Entity.Spawner.AddItemToSpawnQueue(p.prefab,slots[i].inv,p.condition,nil,function(product)
-                release()
-                product.StolenDuringRound=item.StolenDuringRound
-                product.AllowStealing=item.AllowStealing
-                product.OriginalOutpost=item.OriginalOutpost
-                product.SpawnedInCurrentOutpost=item.SpawnedInCurrentOutpost
+                if tx.expired then
+                    if not product.Removed then E.Entity.Spawner.AddItemToRemoveQueue(product) end
+                    return
+                end
                 tx.products[#tx.products+1]=product
-                if #tx.products==tx.expected then finish(tx) end
+                copyOwnership(product,item)
+                release()
+                tx.remaining=tx.remaining-1
+                if tx.remaining==0 then finish(tx) end
             end,false)
         end
     end
