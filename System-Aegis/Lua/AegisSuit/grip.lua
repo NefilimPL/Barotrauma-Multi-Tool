@@ -96,6 +96,7 @@ function M.install(G,E)
     end
     function G.canHold(entity,state) return not leases[entity] or leases[entity].state==state end
     function G.hold(owner,item,target,dt)
+        if not G.hasArm(item) then G.releaseGrip(G.state(item));return false end
         local state=G.state and G.state(item) or G.states[item]
         local entity=target.entity
         if not state or not G.grabbable(entity) or not G.canHold(entity,state) then return false end
@@ -187,7 +188,7 @@ function M.install(G,E)
     function G.pruneGrips()
         for entity,lease in pairs(leases) do
             local state=lease.state
-            if entity.Removed or not G.alive or G.states[lease.item]~=state or
+            if not G.hasArm(lease.item) or entity.Removed or not G.alive or G.states[lease.item]~=state or
                 G.equipped(lease.owner)~=lease.item or lease.owner.IsUnconscious or lease.owner.IsDead or
                 state.mode~='grab' or not state.target or state.target.entity~=entity or
                 G.energy(lease.item)<=0 then G.releaseGrip(state) end

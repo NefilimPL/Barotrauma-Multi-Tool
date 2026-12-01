@@ -30,10 +30,9 @@ class VacuumManualTests(LuaCase):
                 assert(p.PreventExecution and requested[1]==item.ID)
             end
         '''
-        for directory in ('System-Aegis', 'System-Aegis-No-Headsets'):
-            for trailing_flags in (0, 2):
-                with self.subTest(directory=directory, trailing_flags=trailing_flags):
-                    self.lua.execute(lua_test, directory + '/Lua', trailing_flags)
+        for trailing_flags in (0, 2):
+            with self.subTest(trailing_flags=trailing_flags):
+                self.lua.execute(lua_test, 'System-Aegis/Lua', trailing_flags)
 
     def setUp(self):
         super().setUp()

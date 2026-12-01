@@ -61,9 +61,8 @@ spawnitem batterycell inventory 1
 spawnitem pulselaserammobox inventory 1
 ```
 
-[Instalacja, sloty i receptury](NO-HEADSETS.md). Włączaj tylko jeden wariant
-pakietu Aegis naraz. Zasady tarczy i osobno craftowanych modułów są takie same
-we wszystkich kolorach.
+Zasady tarczy i modułów są takie same we wszystkich kolorach.
+[Instalacja, sloty i receptury](MODULES.md).
 
 ## Pliki graficzne
 

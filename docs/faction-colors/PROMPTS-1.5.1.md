@@ -17,7 +17,7 @@ korzystają ze zgodnych współrzędnych. Statystyki i receptury nie były zmien
 
 ## Emblemat — pirates
 
-Plik: [Assets/Factions/emblems/pirates.png](../../System-Aegis-No-Headsets/Assets/Factions/emblems/pirates.png)
+Plik: [Assets/Factions/emblems/pirates.png](../../System-Aegis/Assets/Factions/emblems/pirates.png)
 
 SHA256: `c2fe8cbe030a37840b0f5ce03a0d87087e5d0e4efbf42f1d10d3150d57753710`
 
@@ -27,7 +27,7 @@ Use case: logo-brand / precise emblem reference. Create ONE small faction unifor
 
 ## Emblemat — descendens
 
-Plik: [Assets/Factions/emblems/descendens.png](../../System-Aegis-No-Headsets/Assets/Factions/emblems/descendens.png)
+Plik: [Assets/Factions/emblems/descendens.png](../../System-Aegis/Assets/Factions/emblems/descendens.png)
 
 SHA256: `0c14a7a73da577e9ac5a866223e787da8d2617cc8ff03ce6c1914c4695d90110`
 
@@ -37,7 +37,7 @@ Use case: logo-brand / precise emblem reference. Create ONE small faction unifor
 
 ## Emblemat — coalition
 
-Plik: [Assets/Factions/emblems/coalition.png](../../System-Aegis-No-Headsets/Assets/Factions/emblems/coalition.png)
+Plik: [Assets/Factions/emblems/coalition.png](../../System-Aegis/Assets/Factions/emblems/coalition.png)
 
 SHA256: `51fad8a6c7c70cd02d70bb990fc3323c32dc67480516d0832b8a27984f29d535`
 
@@ -47,7 +47,7 @@ Use case: logo-brand / precise emblem reference. Create ONE small faction unifor
 
 ## Emblemat — separatists
 
-Plik: [Assets/Factions/emblems/separatists.png](../../System-Aegis-No-Headsets/Assets/Factions/emblems/separatists.png)
+Plik: [Assets/Factions/emblems/separatists.png](../../System-Aegis/Assets/Factions/emblems/separatists.png)
 
 SHA256: `2e3594f680d6a13969d9b2d7e42a0cb4cc79747342d76fadf32fdf1b817c150f`
 
@@ -57,7 +57,7 @@ Use case: logo-brand / precise emblem reference. Create ONE small faction unifor
 
 ## Emblemat — husk
 
-Plik: [Assets/Factions/emblems/husk.png](../../System-Aegis-No-Headsets/Assets/Factions/emblems/husk.png)
+Plik: [Assets/Factions/emblems/husk.png](../../System-Aegis/Assets/Factions/emblems/husk.png)
 
 SHA256: `cf6f976a3dd651ca884ae3c2b08e2edfa0ed76f2df63f6a5066a67731103648d`
 
@@ -67,7 +67,7 @@ Use case: logo-brand / precise emblem reference. Create ONE small faction unifor
 
 ## Emblemat — clowns
 
-Plik: [Assets/Factions/emblems/clowns.png](../../System-Aegis-No-Headsets/Assets/Factions/emblems/clowns.png)
+Plik: [Assets/Factions/emblems/clowns.png](../../System-Aegis/Assets/Factions/emblems/clowns.png)
 
 SHA256: `5ec2a479d88f83172f25b1f059b161c576d4b33bc86d992e231b3aa3f5194da5`
 
@@ -77,9 +77,9 @@ Use case: logo-brand / precise emblem reference. Create ONE small faction unifor
 
 ## clowns/atlas
 
-Plik: [Assets/Factions/clowns/suit-v2.png](../../System-Aegis-No-Headsets/Assets/Factions/clowns/suit-v2.png)
+Plik: [Assets/Factions/clowns/suit-v2.png](../../System-Aegis/Assets/Factions/clowns/suit-v2.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/clowns/suit-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-f913f841-008d-47c3-88db-7288f071a95f.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/clowns/suit-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-f913f841-008d-47c3-88db-7288f071a95f.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-add2eebc-9630-4fdc-926f-60c0851c9a68.png`.
 
@@ -91,9 +91,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## clowns/housing
 
-Plik: [Assets/Factions/clowns/impeller-housing.png](../../System-Aegis-No-Headsets/Assets/Factions/clowns/impeller-housing.png)
+Plik: [Assets/Factions/clowns/impeller-housing.png](../../System-Aegis/Assets/Factions/clowns/impeller-housing.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/clowns/impeller-housing.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-f913f841-008d-47c3-88db-7288f071a95f.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/clowns/impeller-housing.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-f913f841-008d-47c3-88db-7288f071a95f.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-3c581cec-25c7-43a4-864d-ed483745916f.png`.
 
@@ -105,9 +105,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## clowns/impeller
 
-Plik: [Assets/Factions/clowns/impeller-module.png](../../System-Aegis-No-Headsets/Assets/Factions/clowns/impeller-module.png)
+Plik: [Assets/Factions/clowns/impeller-module.png](../../System-Aegis/Assets/Factions/clowns/impeller-module.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/clowns/impeller-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-f913f841-008d-47c3-88db-7288f071a95f.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/clowns/impeller-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-f913f841-008d-47c3-88db-7288f071a95f.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-82490523-326e-4d20-a24a-c67213c2131f.png`.
 
@@ -119,9 +119,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## clowns/packed
 
-Plik: [Assets/Factions/clowns/packed-suit.png](../../System-Aegis-No-Headsets/Assets/Factions/clowns/packed-suit.png)
+Plik: [Assets/Factions/clowns/packed-suit.png](../../System-Aegis/Assets/Factions/clowns/packed-suit.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/clowns/packed-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-f913f841-008d-47c3-88db-7288f071a95f.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/clowns/packed-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-f913f841-008d-47c3-88db-7288f071a95f.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-d3db79ef-868e-49d5-91b2-e6a5e6263fef.png`.
 
@@ -133,9 +133,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## clowns/rack
 
-Plik: [Assets/Factions/clowns/rack-suit.png](../../System-Aegis-No-Headsets/Assets/Factions/clowns/rack-suit.png)
+Plik: [Assets/Factions/clowns/rack-suit.png](../../System-Aegis/Assets/Factions/clowns/rack-suit.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/clowns/rack-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-f913f841-008d-47c3-88db-7288f071a95f.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/clowns/rack-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-f913f841-008d-47c3-88db-7288f071a95f.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b169f989-234e-4f04-826c-b52940fca82b.png`.
 
@@ -147,9 +147,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## clowns/servo
 
-Plik: [Assets/Factions/clowns/servo-module.png](../../System-Aegis-No-Headsets/Assets/Factions/clowns/servo-module.png)
+Plik: [Assets/Factions/clowns/servo-module.png](../../System-Aegis/Assets/Factions/clowns/servo-module.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/clowns/servo-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-f913f841-008d-47c3-88db-7288f071a95f.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/clowns/servo-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-f913f841-008d-47c3-88db-7288f071a95f.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-8c30b357-418b-4793-9f1a-ab1a40f28dc3.png`.
 
@@ -161,9 +161,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## clowns/window
 
-Plik: [Assets/Factions/clowns/rack-window-v2.png](../../System-Aegis-No-Headsets/Assets/Factions/clowns/rack-window-v2.png)
+Plik: [Assets/Factions/clowns/rack-window-v2.png](../../System-Aegis/Assets/Factions/clowns/rack-window-v2.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/clowns/rack-window-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-f913f841-008d-47c3-88db-7288f071a95f.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/clowns/rack-window-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-f913f841-008d-47c3-88db-7288f071a95f.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-259dbc43-4cea-4bd0-b246-784c79d37a97.png`.
 
@@ -175,9 +175,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## coalition/atlas
 
-Plik: [Assets/Factions/coalition/suit-v2.png](../../System-Aegis-No-Headsets/Assets/Factions/coalition/suit-v2.png)
+Plik: [Assets/Factions/coalition/suit-v2.png](../../System-Aegis/Assets/Factions/coalition/suit-v2.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/coalition/suit-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-73bd50e2-79b9-4b22-b9dc-f49ce42aaf18.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/coalition/suit-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-73bd50e2-79b9-4b22-b9dc-f49ce42aaf18.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-e4bd5341-3de6-46e9-9144-9e2aae3e7e52.png`.
 
@@ -189,9 +189,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## coalition/housing
 
-Plik: [Assets/Factions/coalition/impeller-housing.png](../../System-Aegis-No-Headsets/Assets/Factions/coalition/impeller-housing.png)
+Plik: [Assets/Factions/coalition/impeller-housing.png](../../System-Aegis/Assets/Factions/coalition/impeller-housing.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/coalition/impeller-housing.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-73bd50e2-79b9-4b22-b9dc-f49ce42aaf18.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/coalition/impeller-housing.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-73bd50e2-79b9-4b22-b9dc-f49ce42aaf18.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-8c726c43-b16e-46c5-bc66-56c8459f4b59.png`.
 
@@ -203,9 +203,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## coalition/impeller
 
-Plik: [Assets/Factions/coalition/impeller-module.png](../../System-Aegis-No-Headsets/Assets/Factions/coalition/impeller-module.png)
+Plik: [Assets/Factions/coalition/impeller-module.png](../../System-Aegis/Assets/Factions/coalition/impeller-module.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/coalition/impeller-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-73bd50e2-79b9-4b22-b9dc-f49ce42aaf18.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/coalition/impeller-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-73bd50e2-79b9-4b22-b9dc-f49ce42aaf18.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-70b18d5a-8f8f-485f-84d2-865a109679d9.png`.
 
@@ -217,9 +217,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## coalition/packed
 
-Plik: [Assets/Factions/coalition/packed-suit.png](../../System-Aegis-No-Headsets/Assets/Factions/coalition/packed-suit.png)
+Plik: [Assets/Factions/coalition/packed-suit.png](../../System-Aegis/Assets/Factions/coalition/packed-suit.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/coalition/packed-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-73bd50e2-79b9-4b22-b9dc-f49ce42aaf18.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/coalition/packed-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-73bd50e2-79b9-4b22-b9dc-f49ce42aaf18.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-974c5666-acde-4ebb-94ce-991ccfa02af3.png`.
 
@@ -231,9 +231,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## coalition/rack
 
-Plik: [Assets/Factions/coalition/rack-suit.png](../../System-Aegis-No-Headsets/Assets/Factions/coalition/rack-suit.png)
+Plik: [Assets/Factions/coalition/rack-suit.png](../../System-Aegis/Assets/Factions/coalition/rack-suit.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/coalition/rack-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-73bd50e2-79b9-4b22-b9dc-f49ce42aaf18.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/coalition/rack-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-73bd50e2-79b9-4b22-b9dc-f49ce42aaf18.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-d7955297-7ade-403c-95b5-093d95c20643.png`.
 
@@ -245,9 +245,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## coalition/servo
 
-Plik: [Assets/Factions/coalition/servo-module.png](../../System-Aegis-No-Headsets/Assets/Factions/coalition/servo-module.png)
+Plik: [Assets/Factions/coalition/servo-module.png](../../System-Aegis/Assets/Factions/coalition/servo-module.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/coalition/servo-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-73bd50e2-79b9-4b22-b9dc-f49ce42aaf18.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/coalition/servo-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-73bd50e2-79b9-4b22-b9dc-f49ce42aaf18.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-265fc844-4803-4ac4-b24a-1ecb7069f100.png`.
 
@@ -259,9 +259,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## coalition/window
 
-Plik: [Assets/Factions/coalition/rack-window-v2.png](../../System-Aegis-No-Headsets/Assets/Factions/coalition/rack-window-v2.png)
+Plik: [Assets/Factions/coalition/rack-window-v2.png](../../System-Aegis/Assets/Factions/coalition/rack-window-v2.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/coalition/rack-window-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-73bd50e2-79b9-4b22-b9dc-f49ce42aaf18.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/coalition/rack-window-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-73bd50e2-79b9-4b22-b9dc-f49ce42aaf18.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-21e8fb88-76b3-405c-991b-8367f184e7c0.png`.
 
@@ -273,9 +273,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## descendens/atlas
 
-Plik: [Assets/Factions/descendens/suit-v2.png](../../System-Aegis-No-Headsets/Assets/Factions/descendens/suit-v2.png)
+Plik: [Assets/Factions/descendens/suit-v2.png](../../System-Aegis/Assets/Factions/descendens/suit-v2.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/descendens/suit-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b050ae5b-e55e-45af-8d41-44f9ff7abc3d.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/descendens/suit-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b050ae5b-e55e-45af-8d41-44f9ff7abc3d.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-958d2c4d-cf60-4f0f-8f9e-ab16c403bbc2.png`.
 
@@ -287,9 +287,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## descendens/housing
 
-Plik: [Assets/Factions/descendens/impeller-housing.png](../../System-Aegis-No-Headsets/Assets/Factions/descendens/impeller-housing.png)
+Plik: [Assets/Factions/descendens/impeller-housing.png](../../System-Aegis/Assets/Factions/descendens/impeller-housing.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/descendens/impeller-housing.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b050ae5b-e55e-45af-8d41-44f9ff7abc3d.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/descendens/impeller-housing.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b050ae5b-e55e-45af-8d41-44f9ff7abc3d.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-4445a844-c9ff-4778-8886-71d321d077e9.png`.
 
@@ -301,9 +301,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## descendens/impeller
 
-Plik: [Assets/Factions/descendens/impeller-module.png](../../System-Aegis-No-Headsets/Assets/Factions/descendens/impeller-module.png)
+Plik: [Assets/Factions/descendens/impeller-module.png](../../System-Aegis/Assets/Factions/descendens/impeller-module.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/descendens/impeller-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b050ae5b-e55e-45af-8d41-44f9ff7abc3d.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/descendens/impeller-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b050ae5b-e55e-45af-8d41-44f9ff7abc3d.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-24f0baa2-d3a1-41b6-b431-e9999ef2f67a.png`.
 
@@ -315,9 +315,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## descendens/packed
 
-Plik: [Assets/Factions/descendens/packed-suit.png](../../System-Aegis-No-Headsets/Assets/Factions/descendens/packed-suit.png)
+Plik: [Assets/Factions/descendens/packed-suit.png](../../System-Aegis/Assets/Factions/descendens/packed-suit.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/descendens/packed-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b050ae5b-e55e-45af-8d41-44f9ff7abc3d.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/descendens/packed-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b050ae5b-e55e-45af-8d41-44f9ff7abc3d.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-ef7356e4-8fa2-493c-8393-40ebe8a8b5cc.png`.
 
@@ -329,9 +329,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## descendens/rack
 
-Plik: [Assets/Factions/descendens/rack-suit.png](../../System-Aegis-No-Headsets/Assets/Factions/descendens/rack-suit.png)
+Plik: [Assets/Factions/descendens/rack-suit.png](../../System-Aegis/Assets/Factions/descendens/rack-suit.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/descendens/rack-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b050ae5b-e55e-45af-8d41-44f9ff7abc3d.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/descendens/rack-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b050ae5b-e55e-45af-8d41-44f9ff7abc3d.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-bbde7f4a-0d5e-41db-897e-df149b5ea2f4.png`.
 
@@ -343,9 +343,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## descendens/servo
 
-Plik: [Assets/Factions/descendens/servo-module.png](../../System-Aegis-No-Headsets/Assets/Factions/descendens/servo-module.png)
+Plik: [Assets/Factions/descendens/servo-module.png](../../System-Aegis/Assets/Factions/descendens/servo-module.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/descendens/servo-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b050ae5b-e55e-45af-8d41-44f9ff7abc3d.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/descendens/servo-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b050ae5b-e55e-45af-8d41-44f9ff7abc3d.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-0eb461de-ed43-4e96-83d8-88a051a28c5a.png`.
 
@@ -357,9 +357,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## descendens/window
 
-Plik: [Assets/Factions/descendens/rack-window-v2.png](../../System-Aegis-No-Headsets/Assets/Factions/descendens/rack-window-v2.png)
+Plik: [Assets/Factions/descendens/rack-window-v2.png](../../System-Aegis/Assets/Factions/descendens/rack-window-v2.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/descendens/rack-window-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b050ae5b-e55e-45af-8d41-44f9ff7abc3d.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/descendens/rack-window-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b050ae5b-e55e-45af-8d41-44f9ff7abc3d.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b3994218-3fa5-4138-b262-d61a01a3b30b.png`.
 
@@ -371,9 +371,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## husk/atlas
 
-Plik: [Assets/Factions/husk/suit-v2.png](../../System-Aegis-No-Headsets/Assets/Factions/husk/suit-v2.png)
+Plik: [Assets/Factions/husk/suit-v2.png](../../System-Aegis/Assets/Factions/husk/suit-v2.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/husk/suit-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-c11ea63e-dcdf-41ab-bee6-4ada96b5613a.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/husk/suit-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-c11ea63e-dcdf-41ab-bee6-4ada96b5613a.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-bbafbd1a-6696-4c75-a322-e8d041579744.png`.
 
@@ -385,9 +385,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## husk/housing
 
-Plik: [Assets/Factions/husk/impeller-housing.png](../../System-Aegis-No-Headsets/Assets/Factions/husk/impeller-housing.png)
+Plik: [Assets/Factions/husk/impeller-housing.png](../../System-Aegis/Assets/Factions/husk/impeller-housing.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/husk/impeller-housing.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-c11ea63e-dcdf-41ab-bee6-4ada96b5613a.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/husk/impeller-housing.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-c11ea63e-dcdf-41ab-bee6-4ada96b5613a.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b7baf39d-d357-482b-b3b7-ece235ba115f.png`.
 
@@ -399,9 +399,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## husk/impeller
 
-Plik: [Assets/Factions/husk/impeller-module.png](../../System-Aegis-No-Headsets/Assets/Factions/husk/impeller-module.png)
+Plik: [Assets/Factions/husk/impeller-module.png](../../System-Aegis/Assets/Factions/husk/impeller-module.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/husk/impeller-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-c11ea63e-dcdf-41ab-bee6-4ada96b5613a.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/husk/impeller-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-c11ea63e-dcdf-41ab-bee6-4ada96b5613a.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-63d83d64-1a87-429a-80de-f9ac43537b01.png`.
 
@@ -413,9 +413,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## husk/packed
 
-Plik: [Assets/Factions/husk/packed-suit.png](../../System-Aegis-No-Headsets/Assets/Factions/husk/packed-suit.png)
+Plik: [Assets/Factions/husk/packed-suit.png](../../System-Aegis/Assets/Factions/husk/packed-suit.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/husk/packed-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-c11ea63e-dcdf-41ab-bee6-4ada96b5613a.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/husk/packed-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-c11ea63e-dcdf-41ab-bee6-4ada96b5613a.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-5224005e-b7e5-4f46-a9d1-d0507de3fcf3.png`.
 
@@ -427,9 +427,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## husk/rack
 
-Plik: [Assets/Factions/husk/rack-suit.png](../../System-Aegis-No-Headsets/Assets/Factions/husk/rack-suit.png)
+Plik: [Assets/Factions/husk/rack-suit.png](../../System-Aegis/Assets/Factions/husk/rack-suit.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/husk/rack-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-c11ea63e-dcdf-41ab-bee6-4ada96b5613a.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/husk/rack-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-c11ea63e-dcdf-41ab-bee6-4ada96b5613a.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-399ee2e0-5ee5-4d17-b1ef-24ddd08e885a.png`.
 
@@ -441,9 +441,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## husk/servo
 
-Plik: [Assets/Factions/husk/servo-module.png](../../System-Aegis-No-Headsets/Assets/Factions/husk/servo-module.png)
+Plik: [Assets/Factions/husk/servo-module.png](../../System-Aegis/Assets/Factions/husk/servo-module.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/husk/servo-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-c11ea63e-dcdf-41ab-bee6-4ada96b5613a.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/husk/servo-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-c11ea63e-dcdf-41ab-bee6-4ada96b5613a.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-590cfad4-0499-4af7-87f1-eae3f34a006d.png`.
 
@@ -455,9 +455,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## husk/window
 
-Plik: [Assets/Factions/husk/rack-window-v2.png](../../System-Aegis-No-Headsets/Assets/Factions/husk/rack-window-v2.png)
+Plik: [Assets/Factions/husk/rack-window-v2.png](../../System-Aegis/Assets/Factions/husk/rack-window-v2.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/husk/rack-window-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-c11ea63e-dcdf-41ab-bee6-4ada96b5613a.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/husk/rack-window-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-c11ea63e-dcdf-41ab-bee6-4ada96b5613a.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-e4fe9d73-da52-44ec-8576-dbffcdd56723.png`.
 
@@ -469,9 +469,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## pirates/atlas
 
-Plik: [Assets/AegisSuit/suit-v2.png](../../System-Aegis-No-Headsets/Assets/AegisSuit/suit-v2.png)
+Plik: [Assets/AegisSuit/suit-v2.png](../../System-Aegis/Assets/AegisSuit/suit-v2.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/AegisSuit/suit-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-4d4c83f6-451a-40cf-b022-6ef09db3f8f2.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/AegisSuit/suit-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-4d4c83f6-451a-40cf-b022-6ef09db3f8f2.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-a1059a91-31bc-45a1-a292-b653bc513fb6.png`.
 
@@ -483,9 +483,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## pirates/housing
 
-Plik: [Assets/AegisSuit/impeller-housing.png](../../System-Aegis-No-Headsets/Assets/AegisSuit/impeller-housing.png)
+Plik: [Assets/AegisSuit/impeller-housing.png](../../System-Aegis/Assets/AegisSuit/impeller-housing.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/AegisSuit/impeller-housing.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-4d4c83f6-451a-40cf-b022-6ef09db3f8f2.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/AegisSuit/impeller-housing.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-4d4c83f6-451a-40cf-b022-6ef09db3f8f2.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-65912562-17c0-434a-b4cc-e04e80e4dce7.png`.
 
@@ -497,9 +497,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## pirates/impeller
 
-Plik: [Assets/AegisModules/impeller-module.png](../../System-Aegis-No-Headsets/Assets/AegisModules/impeller-module.png)
+Plik: [Assets/AegisModules/impeller-module.png](../../System-Aegis/Assets/AegisModules/impeller-module.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/AegisModules/impeller-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-4d4c83f6-451a-40cf-b022-6ef09db3f8f2.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/AegisModules/impeller-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-4d4c83f6-451a-40cf-b022-6ef09db3f8f2.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-921cc753-1fc0-4eda-82f0-4d01e4e16de1.png`.
 
@@ -511,9 +511,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## pirates/packed
 
-Plik: [Assets/AegisSuit/packed-suit.png](../../System-Aegis-No-Headsets/Assets/AegisSuit/packed-suit.png)
+Plik: [Assets/AegisSuit/packed-suit.png](../../System-Aegis/Assets/AegisSuit/packed-suit.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/AegisSuit/packed-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-4d4c83f6-451a-40cf-b022-6ef09db3f8f2.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/AegisSuit/packed-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-4d4c83f6-451a-40cf-b022-6ef09db3f8f2.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-ad4d8618-adff-450b-b8e5-63bdf428302b.png`.
 
@@ -525,9 +525,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## pirates/rack
 
-Plik: [Assets/AegisSuit/rack-suit.png](../../System-Aegis-No-Headsets/Assets/AegisSuit/rack-suit.png)
+Plik: [Assets/AegisSuit/rack-suit.png](../../System-Aegis/Assets/AegisSuit/rack-suit.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/AegisSuit/rack-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-4d4c83f6-451a-40cf-b022-6ef09db3f8f2.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/AegisSuit/rack-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-4d4c83f6-451a-40cf-b022-6ef09db3f8f2.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-b1451336-4d9b-4acf-958d-ee27d344eb47.png`.
 
@@ -539,9 +539,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## pirates/servo
 
-Plik: [Assets/AegisModules/servo-module.png](../../System-Aegis-No-Headsets/Assets/AegisModules/servo-module.png)
+Plik: [Assets/AegisModules/servo-module.png](../../System-Aegis/Assets/AegisModules/servo-module.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/AegisModules/servo-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-4d4c83f6-451a-40cf-b022-6ef09db3f8f2.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/AegisModules/servo-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-4d4c83f6-451a-40cf-b022-6ef09db3f8f2.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-f720934c-850b-444d-bc92-353331d565a0.png`.
 
@@ -553,9 +553,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## pirates/window
 
-Plik: [Assets/AegisSuit/rack-window-v2.png](../../System-Aegis-No-Headsets/Assets/AegisSuit/rack-window-v2.png)
+Plik: [Assets/AegisSuit/rack-window-v2.png](../../System-Aegis/Assets/AegisSuit/rack-window-v2.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/AegisSuit/rack-window-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-4d4c83f6-451a-40cf-b022-6ef09db3f8f2.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/AegisSuit/rack-window-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-4d4c83f6-451a-40cf-b022-6ef09db3f8f2.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-7eea6048-59be-4a27-8f02-1287939bed88.png`.
 
@@ -567,9 +567,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## separatists/atlas
 
-Plik: [Assets/Factions/separatists/suit-v2.png](../../System-Aegis-No-Headsets/Assets/Factions/separatists/suit-v2.png)
+Plik: [Assets/Factions/separatists/suit-v2.png](../../System-Aegis/Assets/Factions/separatists/suit-v2.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/separatists/suit-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-27513ce6-d8ea-481b-847a-41a7aa578907.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/separatists/suit-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-27513ce6-d8ea-481b-847a-41a7aa578907.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-2c6efb25-4d37-4395-a2d8-963c6a8f090f.png`.
 
@@ -581,9 +581,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## separatists/housing
 
-Plik: [Assets/Factions/separatists/impeller-housing.png](../../System-Aegis-No-Headsets/Assets/Factions/separatists/impeller-housing.png)
+Plik: [Assets/Factions/separatists/impeller-housing.png](../../System-Aegis/Assets/Factions/separatists/impeller-housing.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/separatists/impeller-housing.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-27513ce6-d8ea-481b-847a-41a7aa578907.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/separatists/impeller-housing.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-27513ce6-d8ea-481b-847a-41a7aa578907.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-27e8b230-62ac-4a27-8459-c0e42444d50b.png`.
 
@@ -595,9 +595,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## separatists/impeller
 
-Plik: [Assets/Factions/separatists/impeller-module.png](../../System-Aegis-No-Headsets/Assets/Factions/separatists/impeller-module.png)
+Plik: [Assets/Factions/separatists/impeller-module.png](../../System-Aegis/Assets/Factions/separatists/impeller-module.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/separatists/impeller-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-27513ce6-d8ea-481b-847a-41a7aa578907.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/separatists/impeller-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-27513ce6-d8ea-481b-847a-41a7aa578907.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-821f8fb5-85f2-45b9-b049-9db05bd0a0e1.png`.
 
@@ -609,9 +609,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## separatists/packed
 
-Plik: [Assets/Factions/separatists/packed-suit.png](../../System-Aegis-No-Headsets/Assets/Factions/separatists/packed-suit.png)
+Plik: [Assets/Factions/separatists/packed-suit.png](../../System-Aegis/Assets/Factions/separatists/packed-suit.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/separatists/packed-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-27513ce6-d8ea-481b-847a-41a7aa578907.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/separatists/packed-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-27513ce6-d8ea-481b-847a-41a7aa578907.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-43c5b6aa-f915-46d2-88fb-fbb4dcc38b0f.png`.
 
@@ -623,9 +623,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## separatists/rack
 
-Plik: [Assets/Factions/separatists/rack-suit.png](../../System-Aegis-No-Headsets/Assets/Factions/separatists/rack-suit.png)
+Plik: [Assets/Factions/separatists/rack-suit.png](../../System-Aegis/Assets/Factions/separatists/rack-suit.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/separatists/rack-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-27513ce6-d8ea-481b-847a-41a7aa578907.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/separatists/rack-suit.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-27513ce6-d8ea-481b-847a-41a7aa578907.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-bb575018-ffcf-4e53-be4c-0f6490196f85.png`.
 
@@ -637,9 +637,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## separatists/servo
 
-Plik: [Assets/Factions/separatists/servo-module.png](../../System-Aegis-No-Headsets/Assets/Factions/separatists/servo-module.png)
+Plik: [Assets/Factions/separatists/servo-module.png](../../System-Aegis/Assets/Factions/separatists/servo-module.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/separatists/servo-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-27513ce6-d8ea-481b-847a-41a7aa578907.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/separatists/servo-module.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-27513ce6-d8ea-481b-847a-41a7aa578907.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-7bcfd29e-666e-43ad-af11-32c1a0fa4a53.png`.
 
@@ -651,9 +651,9 @@ Use case: precise-object-edit. Image1 is the TARGET game texture and defines the
 
 ## separatists/window
 
-Plik: [Assets/Factions/separatists/rack-window-v2.png](../../System-Aegis-No-Headsets/Assets/Factions/separatists/rack-window-v2.png)
+Plik: [Assets/Factions/separatists/rack-window-v2.png](../../System-Aegis/Assets/Factions/separatists/rack-window-v2.png)
 
-Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis-No-Headsets/Assets/Factions/separatists/rack-window-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-27513ce6-d8ea-481b-847a-41a7aa578907.png`.
+Referencje: `F:/_Github/Barotrauma-Multi-Tool/System-Aegis/Assets/Factions/separatists/rack-window-v2.png`; `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-27513ce6-d8ea-481b-847a-41a7aa578907.png`.
 
 Wynik generatora: `C:\Users\kamil\.codex\generated_images\01a1fe74-e823-7930-84fd-f92a723512b8\exec-3dcc5cad-9931-45aa-b15c-c634e373a05d.png`.
 

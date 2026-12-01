@@ -3,18 +3,16 @@ local Core=require('AegisSuit.core')
 local Ammo=require('AegisSuit.ammo')
 local C=Core.config
 local M={}
-local function shotPower(source)
-    return C.shotPower*(source.HasTag('reactorfuel') and C.rodMultiplier or 1)
-end
 function M.install(G,E)
     if not G.authoritative then return end
     local function remove(item) if item and not item.Removed then E.Entity.Spawner.AddEntityToRemoveQueue(item) end end
     function G.firePulse(owner,item,target)
+        if not G.hasArm(item) then return false end
         local s=G.state(item)
         if s.pendingPulse then return false end
         local ammo,profile=G.ammo(item)
         local source=G.source(item)
-        if not source or Core.charge(source.Condition,source.MaxCondition,true)<shotPower(source)
+        if not source or Core.charge(source.Condition,source.MaxCondition,true)<C.shotPower
             or Ammo.status(ammo,profile)<1 then return false end
         if G.now<(s.nextPulse or 0) then return true end
         local prefab=E.ItemPrefab.Prefabs[profile.projectile]
@@ -27,7 +25,7 @@ function M.install(G,E)
                 s.pendingPulse=false
                 -- Spawning is asynchronous: recheck authority, ownership, mode,
                 -- target, range and visibility before spending or firing.
-                if not G.alive or item.Removed or owner.Removed or owner.IsDead or owner.IsUnconscious or
+                if not G.hasArm(item) or not G.alive or item.Removed or owner.Removed or owner.IsDead or owner.IsUnconscious or
                     G.states[item]~=s or
                     G.equipped(owner)~=item or s.mode~='combat' or not s.target or s.target.entity~=target.entity or
                     target.entity.Removed or target.entity.IsDead or G.ally(owner,target.entity) then remove(projectileItem);return end
@@ -47,7 +45,7 @@ function M.install(G,E)
                 if shots<1 then remove(projectileItem);return end
                 local charge=Core.charge(source.Condition,source.MaxCondition,true)
                 local interval=profile.ballistic and C.gaussShotInterval or C.shotInterval
-                local ok,power,remaining=Core.payPulse(s,charge,condition,G.now,shotPower(source),ammoCost,interval)
+                local ok,power,remaining=Core.payPulse(s,charge,condition,G.now,C.shotPower,ammoCost,interval)
                 if not ok then remove(projectileItem);return end
                 source.Condition=power*source.MaxCondition/100;box.Condition=remaining
                 local sub=owner.Submarine

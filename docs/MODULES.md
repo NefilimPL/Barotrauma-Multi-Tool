@@ -1,20 +1,14 @@
-# System Aegis 1.8.10
+# Moduły System Aegis
 
 Archiwum zawiera kompletny folder moda `System-Aegis/`.
 [Gotowy ZIP](../output/System-Aegis-1.8.10.zip).
-
-
-W tym wariancie są odkurzacz z plecakiem, kombinezon Aegis, bojowy multitool,
-kompozytowy multitool i klucz-śrubokręt. Nie zawiera komunikatorów Aegis,
-ich regeneracji, osłon, skryptów ani zasobów. Wymaga LuaCs na kliencie i serwerze.
 
 [Kroje, hełmy i wyposażenie frakcji](FACTION-COLORS.md) · [Podgląd palet](faction-colors/preview.html)
 
 ## Instalacja
 
 1. Skopiuj folder `System-Aegis` z archiwum do `Barotrauma/LocalMods/`.
-2. Włącz pakiet **System Aegis**. Włączaj jedną wersję Aegis naraz,
-   ponieważ wersje używają tych samych identyfikatorów wyposażenia.
+2. Włącz pakiet **System Aegis**.
 3. Uruchom grę ponownie. Moduły wytwarza się i wkłada osobno.
    Przy aktualizacji kombinezonu wyjmij pręt paliwowy i włóż baterię.
 
@@ -131,9 +125,9 @@ oryginalną obudowę z czterema srebrnymi łopatami, a wkład tarczy odpowiada
 dwóm turkusowym cylindrom w korpusie broni. Używane jako sprite świata,
 ikona ekwipunku i ikona nowego slotu:
 
-- [Wkład tarczy](../System-Aegis-No-Headsets/Assets/AegisModules/shield-module.png)
-- [Moduł serwa](../System-Aegis-No-Headsets/Assets/AegisModules/servo-module.png)
-- [Wirnik](../System-Aegis-No-Headsets/Assets/AegisModules/impeller-module.png)
+- [Wkład tarczy](../System-Aegis/Assets/AegisModules/shield-module.png)
+- [Moduł serwa](../System-Aegis/Assets/AegisModules/servo-module.png)
+- [Wirnik](../System-Aegis/Assets/AegisModules/impeller-module.png)
 
 Kompresor korzysta ze sprite’a przenośnej pompy z gry. Pozostałe grafiki
 wygenerowano wbudowanym narzędziem image generation, bez skalowania lub
@@ -143,8 +137,8 @@ przemalowywania plików źródłowych. [Komplet promptów](modular-assets/PROMPT
 
 ```powershell
 python tools/run_tests.py
-python tools/validate_content.py --mod System-Aegis-No-Headsets --game 'D:/SteamLibrary/steamapps/common/Barotrauma'
-python tools/package_mod.py --mod System-Aegis-No-Headsets --package-name System-Aegis
+python tools/validate_content.py --game 'D:/SteamLibrary/steamapps/common/Barotrauma'
+python tools/package_mod.py
 ```
 
 Testy obejmują limit blokad, kolejkę regeneracji, brak zasilania, pauzę,

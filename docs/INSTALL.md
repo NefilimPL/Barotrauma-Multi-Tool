@@ -1,39 +1,25 @@
-# System Aegis 1.3.27
+# Instalacja System Aegis
 
-Skopiuj folder `System-Aegis` do `Barotrauma/LocalMods/` i włącz pakiet **System Aegis** w grze.
-Wymagane jest zgodne **Lua for Barotrauma / LuaCs na kliencie i serwerze**.
-Punktem zgodności jest Barotrauma 1.13.5.0 i LuaCs `c6e8829`.
+Skopiuj folder `System-Aegis` do `Barotrauma/LocalMods/` lub skorzystaj z
+[paczki Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3844829974).
+Włącz pakiet **System Aegis** i uruchom grę ponownie. Wymagane jest zgodne
+**Lua for Barotrauma / LuaCs na kliencie i serwerze**.
 
-System Aegis to pełny, osobny mod zawierający narzędzia, komunikatory,
-odkurzacz z plecakiem oraz kombinezon. Nie wymaga poprzedniego moda.
-Nowe identyfikatory nie przenoszą automatycznie starego wyposażenia;
-zachowaj kopię zapisu i opróżnij pojemniki przed migracją.
-[Komendy tworzenia przedmiotów](spawn-commands.txt).
+[Komendy tworzenia przedmiotów](spawn-commands.txt) · [Sloty i moduły](MODULES.md)
 
 Bojowy multitool Aegis powstaje w fabrykatorze z kompozytowego multitoola, 2 stopów
 tytanowo-aluminiowych, 2 miedzi, 1 FPGA i 1 fulgurium.
 Broń zajmuje dwie ręce, a po schowaniu jeden zwykły slot.
 
-- Jeden wspólny slot: broń, tarcza, narzędzia i latarka.
+- Pierwszy slot zasila broń, tarczę, narzędzia i latarkę. W drugim umieść wkład tarczy.
 - Zasilanie: jedno ogniwo baterii lub pręt paliwowy.
 - Ikonka slotu Aegisa przedstawia baterię i pręt paliwowy.
-- Gracz włącza checkbox obrażeń, aby zezwolić na strzały i tarczę.
-- U gracza wyłącz obrażenia, aby spawać/ciąć; gaśnica ma pierwszeństwo.
+- W panelu Aegis włącz zadawanie obrażeń, aby zezwolić na strzały i tarczę.
+- Tryb spawania, cięcia lub gaśnicy wybierz w panelu Aegis.
 - Bot sam wybiera funkcję techniczną albo walkę/samoobronę, niezależnie
   od ręcznego checkboxa gracza. Zapisane ustawienie checkboxa pozostaje bez zmian.
 - Jakość broni daje 1 / 2 / 3 / 4 odbicia pierścieni.
 - Obrażenia sojuszników podlegają ustawieniu friendly fire rozgrywki.
-
-Od wersji 1.1.8 obie wersje multitoola dają dokładnie +2 do sterowania,
-broni, mechaniki, elektryki i medycyny po każdych 5 minutach trzymania.
-Aegis wymaga niewyczerpanego ogniwa lub pręta; mniejszy multitool — pręta.
-Schowanie narzędzia lub brak zasilania zatrzymuje licznik, zachowując postęp
-w tej rundzie. Przełączanie narzędzi zachowuje jeden wspólny licznik postaci;
-dwa multitool’e nie podwajają bonusu. Pierwszy bonus wymaga pełnych 300 sekund.
-Przyrost działa także u botów, wymaga LuaCs, respektuje limity umiejętności
-i nie jest mnożony przez premię do nauki z pręta ani przez talenty.
-Licznik zeruje się po zakończeniu rundy lub przeładowaniu Lua; zdobyte punkty
-są zapisywane normalnie przez grę.
 
 Podgląd animacji: [grafika i animacje](combat-assets/preview.html).
 Od wersji 1.1.10 wystrzał używa wybranego rezonatora plazmowego (próbka 3),
@@ -57,7 +43,6 @@ Podgląd dźwięków: [odsłuch efektów](combat-assets/audio/preview.html).
 W multiplayer serwer i wszyscy gracze powinni mieć tę samą wersję moda.
 Wersja 1.1.4 zmienia dźwięki na krótkie, cięższe wystrzały i suche wyładowania,
 łączy całe zasilanie w jednym slocie i pozwala botom samodzielnie się bronić.
-Przed aktualizacją wyjmij oba źródła ze starszej wersji broni — nowa ma jeden slot.
 
 Po aktualizacji zastąp stary folder moda i uruchom grę ponownie. Samo
 `reloadlua` nie przeładowuje definicji XML celownika ani dźwięków.

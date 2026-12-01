@@ -1,13 +1,24 @@
 local C=require('AegisSuit.config')
 local Core=require('AegisSuit.core')
 local U=require('AegisCombat.util')
+local Factions=require('AegisSuit.factions')
 local M={}
 function M.install(G,E,root)
     local UI=E.GUI
     local gui=UI.GUI
-    local atlas=E.Sprite(root..'/Assets/AegisSuit/suit-v2.png',E.Vector2(.5,.5))
+    local skins={}
+    local function skin(key,asset)
+        local path=Factions.path(key,asset)
+        if not skins[path] then
+            skins[path]=E.Sprite(root..'/'..path,E.Vector2(asset=='housing' and .54 or .5,.5))
+        end
+        return skins[path]
+    end
     local impeller=E.Sprite(root..'/Assets/AegisSuit/impeller.png',E.Vector2(.5,.5))
-    local housing=E.Sprite(root..'/Assets/AegisSuit/impeller-housing.png',E.Vector2(.54,.5))
+    -- The rotor and its housing retain their world size after texture downsampling.
+    local rotorTextureScale=1254/312
+    local bladeSize=.0135*rotorTextureScale
+    local housingSize=.022*rotorTextureScale
     local pulseHead=E.Sprite('Content/Items/Weapons/Turrets.png',E.Vector2(.5,.5))
     local beamSprite=E.Sprite('Content/Particles/ParticleAtlas.png',E.Vector2(0,.5))
     -- Native neutral, feathered trail. The pulse itself is rendered only by
@@ -15,8 +26,8 @@ function M.install(G,E,root)
     beamSprite.SourceRect=E.Rectangle(130,383,225,40)
     beamSprite.Origin=E.Vector2(0,20)
     local A=require('AegisSuit.atlas')
-    local rects={upper=A.upperLink,lower=A.lowerLink,red=A.emitter,blue=A.emitter,orange=A.emitter,
-        rotor0=A.rotor,rotor1=A.rotor,rotor2=A.rotor,rotor3=A.rotor}
+    local rects={upper='upperLink',lower='lowerLink',red='emitter',blue='emitter',orange='emitter',
+        rotor0='rotor',rotor1='rotor',rotor2='rotor',rotor3='rotor'}
     require('AegisSuit.lights').install(G,E)
     require('AegisSuit.ui').install(G,E)
     local emitSparks=require('AegisSuit.sparks').new(E)
@@ -54,15 +65,15 @@ function M.install(G,E,root)
         return math.min(depth,.999)
     end
     local function screen(cam,p) return E.Vector2(p.x,-p.y) end
-    local function sprite(batch,cam,key,point,rotation,scale,origin,depth)
-        local r=rects[key]
+    local function sprite(batch,cam,atlas,key,point,rotation,scale,origin,depth)
+        local r=A[rects[key]]
         atlas.SourceRect=E.Rectangle(r[1],r[2],r[3],r[4])
         atlas.Origin=origin or E.Vector2(r[3]/2,r[4]/2)
         atlas.Draw(batch,screen(cam,point),E.Color.White,atlas.Origin,rotation or 0,E.Vector2(scale,scale),noEffects,depth)
     end
-    local function link(batch,cam,key,a,b,span,origin,depth)
+    local function link(batch,cam,atlas,key,a,b,span,origin,depth)
         local dx,dy=b.x-a.x,b.y-a.y
-        sprite(batch,cam,key,a,-math.atan2(dy,dx),math.sqrt(dx*dx+dy*dy)/span,origin,depth)
+        sprite(batch,cam,atlas,key,a,-math.atan2(dy,dx),math.sqrt(dx*dx+dy*dy)/span,origin,depth)
     end
     local function drawPulseHead(batch,cam,pose,depth)
         -- Original pulse-laser rail/barrel, uniformly miniaturized. Origins
@@ -103,7 +114,7 @@ function M.install(G,E,root)
         U.each(owner.AnimController.Limbs,function(limb)
             if limb.type==E.LimbType.Head then U.each(limb.WearingItems,function(w)
                 if w.WearableComponent and w.WearableComponent.Item==item then
-                    local r=open and A.helmetOpen or A.helmetClosed
+                    local r=Factions.frame(Factions.key(item),open and 'helmetOpen' or 'helmetClosed')
                     w.Sprite.SourceRect=E.Rectangle(r[1],r[2],r[3],r[4]);w.Sprite.Origin=E.Vector2(r[3]/2,r[4]/2)
                 end
             end) end
@@ -169,26 +180,33 @@ function M.install(G,E,root)
         if not next(G.states) then return end
         local item=G.equipped(owner)
         local s=item and G.states[item]
-        if not s or (s.owner and s.owner~=owner) then return end
+        if not s or (s.owner and s.owner~=owner) or not (s.hasArm or s.hasImpeller) then return end
         local base,bodyRotation=G.mount(owner,true)
         local sp=cam.WorldToScreen(E.Vector2(base.x,base.y))
         local viewport=gui.Canvas.Rect
         if sp.X<=-300 or sp.Y<=-300 or sp.X>=viewport.Width+300 or sp.Y>=viewport.Height+300 then return end
         local depth=backDepth(owner)
-        local motor=G.attachment(owner,-20,-18,true)
-        housing.Draw(batch,screen(cam,motor),E.Color.White,housing.Origin,-bodyRotation,
-            E.Vector2(.022,.022),noEffects,depth+10*step)
-        impeller.Draw(batch,screen(cam,motor),E.Color.White,impeller.Origin,
-            -bodyRotation+(s.swimming and G.now*14 or 0),E.Vector2(.0135,.0135),noEffects,depth+9*step)
+        if s.hasImpeller then
+            local part=G.module and G.module(item,'impeller')
+            local housing=skin(Factions.key(part or item),'housing')
+            local motor=G.attachment(owner,-20,-18,true)
+            impeller.Draw(batch,screen(cam,motor),E.Color.White,impeller.Origin,
+                -bodyRotation+(s.swimming and G.now*14 or 0),E.Vector2(bladeSize,bladeSize),noEffects,depth+10*step)
+            housing.Draw(batch,screen(cam,motor),E.Color.White,housing.Origin,-bodyRotation,
+                E.Vector2(housingSize,housingSize),noEffects,depth+9*step)
+        end
+        if not s.hasArm then return end
+        local part=G.module and G.module(item,'servo')
+        local atlas=skin(Factions.key(part or item),'atlas')
         local target=s.target
         if target and target.entity and not target.entity.Removed and target.kind~='weld' then target.point=U.point(target.entity.WorldPosition) end
         local flash=s.lastPulse and G.now-(s.shotTime or -100)<C.pulseDuration
         local pose=G.toolPose(owner,s,true,flash and s.lastPulse or nil)
-        link(batch,cam,'upper',base,pose.elbow,250,E.Vector2(44,50),depth+8*step)
-        link(batch,cam,'lower',pose.elbow,pose.tip,247,E.Vector2(39,41),depth+7*step)
+        link(batch,cam,atlas,'upper',base,pose.elbow,125,E.Vector2(22,25),depth+8*step)
+        link(batch,cam,atlas,'lower',pose.elbow,pose.tip,123.5,E.Vector2(19.5,20.5),depth+7*step)
         if s.mode=='combat' then drawPulseHead(batch,cam,pose,depth+6*step)
-        else sprite(batch,cam,target and target.kind=='grab' and 'orange' or 'blue',
-            pose.tip,-pose.angle,.16,E.Vector2(37,54),depth+6*step) end
+        else sprite(batch,cam,atlas,target and target.kind=='grab' and 'orange' or 'blue',
+            pose.tip,-pose.angle,.32,E.Vector2(18.5,27),depth+6*step) end
         local short=not target or (target.kind~='repair' and target.kind~='weld') or
             (target.point.x-pose.muzzle.x)^2+(target.point.y-pose.muzzle.y)^2<=(C.repairBeam+C.contactSlack+2)^2
         local beam=target and target.kind~='combat' and s.active and short and target.point
@@ -228,7 +246,9 @@ function M.install(G,E,root)
         channels={};G.clearSuitUI()
     end
     function G.disposeClient()
-        G.disposeSuitUI();atlas.Remove();impeller.Remove();housing.Remove();pulseHead.Remove();beamSprite.Remove()
+        G.disposeSuitUI();impeller.Remove();pulseHead.Remove();beamSprite.Remove()
+        for _,sprite in pairs(skins) do sprite.Remove() end
+        skins={}
     end
 end
 return M

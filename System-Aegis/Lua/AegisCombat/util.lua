@@ -14,7 +14,7 @@ function U.itemId(item)
 end
 function U.powerSources(E)
     local api=E.Util
-    -- Share state across the headset's and combat autorun's module instances.
+    -- Share the source index across the equipment autorun module instances.
     local state=api.__aegisPowerSources
     if not state then
         state={pending={}};api.__aegisPowerSources=state
@@ -50,10 +50,6 @@ function U.powerSources(E)
         end
     end
     return sources
-end
-function U.reservedHeadsetCell(E,cell)
-    local owner=cell and cell.ParentInventory and cell.ParentInventory.Owner
-    return owner and E.LuaUserData.IsTargetType(owner,'Barotrauma.Item') and owner.HasTag('aegisheadset') or false
 end
 function U.component(item,name,index)
     local result,n=nil,0

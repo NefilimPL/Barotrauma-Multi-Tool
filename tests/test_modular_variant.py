@@ -4,12 +4,12 @@ from pathlib import Path
 from lua_support import LuaRuntime
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD = ROOT / 'System-Aegis-No-Headsets'
+MOD = ROOT / 'System-Aegis'
 
 
 class VariantLuaCase(unittest.TestCase):
     def setUp(self):
-        self.assertTrue((MOD / 'filelist.xml').is_file(), 'No-headsets variant is missing')
+        self.assertTrue((MOD / 'filelist.xml').is_file(), 'System Aegis package is missing')
         self.lua = LuaRuntime(unpack_returned_tuples=True)
         self.lua.execute("package.path=... .. '/?.lua;' .. package.path", (MOD / 'Lua').as_posix())
 
@@ -216,10 +216,9 @@ class ModularVariantContentTests(unittest.TestCase):
         self.assertTrue((MOD / 'filelist.xml').is_file())
         return ET.parse(MOD / 'filelist.xml').getroot()
 
-    def test_variant_contains_no_custom_headset_content_or_loader(self):
+    def test_package_contains_no_custom_headset_content_or_loader(self):
         manifest=self.manifest()
         self.assertEqual(manifest.get('name'),'System Aegis')
-        self.assertFalse(manifest.get('steamworkshopid'))
         self.assertFalse(any('headset' in n.get('file','').lower() for n in manifest))
         self.assertFalse((MOD / 'Lua/AegisHeadset').exists())
         self.assertFalse((MOD / 'Lua/Autorun/aegisheadsets.lua').exists())
@@ -258,12 +257,6 @@ class ModularVariantContentTests(unittest.TestCase):
                                  ['aegiscompressormodule','oxygensource'])
                 self.assertEqual({n.get('slotindex') for n in suit.findall('SlotIcon')},set('012345'))
 
-    def test_original_full_package_keeps_headsets_and_previous_slots(self):
-        original=ROOT / 'System-Aegis'
-        self.assertTrue((original / 'aegis_headsets.xml').is_file())
-        self.assertEqual(len(ET.parse(original / 'aegis_combat.xml').findall('.//SubContainer')),0)
-        self.assertEqual(len(ET.parse(original / 'aegis_suit.xml').findall('.//SubContainer')),1)
-
 
 import test_combat_shield_prediction as prediction
 import test_aegis_sonar as sonar_tests
@@ -271,7 +264,6 @@ import test_aegis_v2 as suit_tests
 
 
 class ModularClientPredictionTests(prediction.ClientShieldPredictionTests):
-    mod_directory = 'System-Aegis-No-Headsets'
 
     def setUp(self):
         super().setUp()
@@ -289,7 +281,6 @@ class ModularClientPredictionTests(prediction.ClientShieldPredictionTests):
 
 
 class ModularSuitSnapshotTests(sonar_tests.AegisSnapshotTests):
-    mod_directory = 'System-Aegis-No-Headsets'
 
     def setUp(self):
         super().setUp()
@@ -306,7 +297,6 @@ class ModularSuitSnapshotTests(sonar_tests.AegisSnapshotTests):
 
 
 class ModularNativeRepairTests(suit_tests.AegisNativeRepairTests):
-    mod_directory = 'System-Aegis-No-Headsets'
 
     def setUp(self):
         super().setUp()

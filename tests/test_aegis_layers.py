@@ -49,7 +49,3 @@ class SuitLayersTests(LuaCase):
             render()
             assert(#rows==8 and rows[8].path:find('Turrets'))
         ''')
-
-
-class ModularSuitLayersTests(SuitLayersTests):
-    mod_directory = 'System-Aegis-No-Headsets'
