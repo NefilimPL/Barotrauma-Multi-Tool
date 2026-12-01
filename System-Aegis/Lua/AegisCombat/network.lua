@@ -53,7 +53,7 @@ function N.install(G,E)
             for i=1,count do
                 local id=message.ReadUInt16()
                 shields[#shields+1]={id=id,x=message.ReadSingle(),y=message.ReadSingle(),angle=message.ReadSingle(),
-                    radius=C.shieldRadius,halfAngle=C.shieldHalfAngle,energy=message.ReadSingle()}
+                    radius=C.shieldRadius,halfAngle=C.shieldHalfAngle,energy=message.ReadSingle(),charges=message.ReadByte()}
             end
             local ringCount=message.ReadUInt16()
             if ringCount>C.maxRings then return end
@@ -101,6 +101,7 @@ function N.install(G,E)
             message.WriteUInt16(s.item.ID)
             message.WriteSingle(s.shield.x);message.WriteSingle(s.shield.y);message.WriteSingle(s.shield.angle)
             message.WriteSingle(G.source(s.item,0).condition)
+            message.WriteByte(G.shieldCharges(s.item))
         end
         message.WriteUInt16(#G.rings)
         for _,r in ipairs(G.rings) do

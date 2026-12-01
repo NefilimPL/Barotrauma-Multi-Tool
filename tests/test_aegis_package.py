@@ -12,10 +12,12 @@ class AegisPackageTests(unittest.TestCase):
         self.assertTrue((MOD / 'filelist.xml').is_file(), 'System Aegis package is missing')
         return ET.parse(MOD / 'filelist.xml').getroot()
 
-    def test_separate_release_has_its_own_identity(self):
+    def test_package_keeps_its_workshop_identity(self):
         manifest = self.manifest()
+        packages = {path.parent.name for path in ROOT.glob('System-Aegis*/filelist.xml')}
+        self.assertEqual(packages, {'System-Aegis'})
         self.assertEqual(manifest.get('name'), 'System Aegis')
-        self.assertIn(manifest.get('steamworkshopid', ''), ('', '0'))
+        self.assertEqual(manifest.get('steamworkshopid'), '3844829974')
         self.assertEqual(manifest.get('corepackage', '').lower(), 'false')
 
     def test_manifest_registers_every_content_definition(self):
@@ -50,7 +52,8 @@ class AegisPackageTests(unittest.TestCase):
             text = (ROOT / name).read_text(encoding='utf-8')
             mentioned = set(re.findall(r'\baegis[a-z0-9]+\b', text))
             self.assertTrue(mentioned <= ids, (name, mentioned - ids))
-            self.assertTrue(public <= mentioned, (name, public - mentioned))
+            if name == 'docs/spawn-commands.txt':
+                self.assertEqual(public, mentioned, name)
 
     def test_public_items_have_branded_english_and_polish_names(self):
         self.manifest()

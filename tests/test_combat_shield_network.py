@@ -33,10 +33,6 @@ class CombatNetworkBoundaryTests(LuaCase):
         ''')
 
 
-class ModularCombatNetworkBoundaryTests(CombatNetworkBoundaryTests):
-    mod_directory = 'System-Aegis-No-Headsets'
-
-
 class ShieldFriendlyFireTests(LuaCase):
     def setUp(self):
         super().setUp()

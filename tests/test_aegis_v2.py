@@ -260,10 +260,9 @@ class AegisNativeRepairTests(LuaCase):
                 assert(bestTool(repairable,manual)==nil and not manual.PreventExecution)
             end
         """
-        for directory in ('System-Aegis', 'System-Aegis-No-Headsets'):
-            for has_hidden_flag in (False, True):
-                with self.subTest(directory=directory, companion_update=has_hidden_flag):
-                    self.lua.execute(lua_test, directory + '/Lua', has_hidden_flag)
+        for has_hidden_flag in (False, True):
+            with self.subTest(companion_update=has_hidden_flag):
+                self.lua.execute(lua_test, 'System-Aegis/Lua', has_hidden_flag)
 
     def test_native_update_runs_with_suit_tool_and_restores_player_selection(self):
         self.lua.execute("""

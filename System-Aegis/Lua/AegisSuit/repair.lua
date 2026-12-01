@@ -49,6 +49,7 @@ function M.install(G,E)
         if s and G.repairScope~=s then stop(r,s) end
     end)
     function G.repairDevice(owner,item,target,dt)
+        if not G.hasArm(item) then return false end
         if G.repairEligible and not G.repairEligible(owner,target.entity) then return false end
         local r=U.component(target.entity,'Repairable')
         if not r or (r.CurrentFixer and (r.CurrentFixer~=owner or not sessions[r])) then return false end
@@ -111,7 +112,7 @@ function M.install(G,E)
     function G.pruneRepairs()
         for r,s in pairs(sessions) do
             local state=G.states[s.item]
-            if G.equipped(s.owner)~=s.item or not state or state.mode~='repair' or not state.target or
+            if not G.hasArm(s.item) or G.equipped(s.owner)~=s.item or not state or state.mode~='repair' or not state.target or
                 (G.repairEligible and not G.repairEligible(s.owner,r.Item)) or
                 state.target.entity~=r.Item or r.CurrentFixer~=s.owner or
                 G.now-(s.used or 0)>C.contactGrace+.15 then stop(r,s) end
@@ -119,6 +120,7 @@ function M.install(G,E)
     end
     function G.clearRepairs() for r,s in pairs(sessions) do stop(r,s) end end
     function G.weld(owner,item,target,elapsed)
+        if not G.hasArm(item) then return false end
         local wall,n=target.entity,target.section
         local leaking=wall.SectionIsLeakingFromOutside(n)
         local bonus=1+owner.GetStatValue(stats.RepairToolStructureRepairMultiplier)

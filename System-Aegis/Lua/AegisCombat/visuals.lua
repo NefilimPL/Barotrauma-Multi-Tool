@@ -11,9 +11,6 @@ function M.install(G,E,root)
     local blend=E.LuaUserData.CreateStatic('Microsoft.Xna.Framework.Graphics.BlendState')
     local assets={}
     local project
-    for _,name in ipairs({'shield-active','shield-hit','shield-break','shield-contact'}) do
-        assets[name]=E.Sprite(root..'/Assets/AegisCombat/'..name..'.png',E.Vector2(.5,.5))
-    end
     function G.updateFlashlights()
         for item in pairs(G.states or {}) do
             if not item.Removed and U.itemId(item)==C.identifier and item.body then
@@ -102,13 +99,17 @@ function M.install(G,E,root)
     local function frame(sprite,index)
         index=math.max(0,math.min(15,index))
         local column,row=index%4,math.floor(index/4)
-        local x,y=math.floor(column*1254/4),math.floor(row*1254/4)
-        local w,h=math.floor((column+1)*1254/4)-x,math.floor((row+1)*1254/4)-y
+        local w,h=156,156
+        local x,y=column*w,row*h
         sprite.SourceRect=E.Rectangle(x,y,w,h)
         return E.Vector2(w/2,h/2)
     end
     local function drawSheet(batch,cam,name,index,point,angle,sx,sy,alpha,first,last)
         local sprite=assets[name]
+        if not sprite then
+            sprite=E.Sprite(root..'/Assets/AegisCombat/'..name..'.png',E.Vector2(.5,.5))
+            assets[name]=sprite
+        end
         local origin=frame(sprite,index)
         if first and (first>0 or last<1) then
             local rect=sprite.SourceRect
@@ -119,7 +120,7 @@ function M.install(G,E,root)
         end
         local screen=project(cam,point.x,point.y)
         sprite.Draw(batch,screen,E.Color(255,255,255,math.floor(255*(alpha or 1))),origin,-angle,
-            E.Vector2(sx*cam.Zoom,sy*cam.Zoom))
+            E.Vector2(sx*cam.Zoom*(1254/624),sy*cam.Zoom*(1254/624)))
     end
     local function line(batch,cam,a,b,color,width)
         gui.DrawLine(batch,project(cam,a.x,a.y),project(cam,b.x,b.y),color,0,math.max(1,math.floor(width*cam.Zoom+.5)))
@@ -256,9 +257,9 @@ function M.install(G,E,root)
             -- Follow the displayed weapon every frame; snapshots still decide
             -- whether the shield exists and how much energy it has.
             return {id=item.ID,x=pos.X,y=pos.Y,
-                angle=angle,energy=energy or s.energy}
+                angle=angle,energy=energy or s.energy,charges=s.charges}
         end
-        return {id=s.id,x=s.x,y=s.y,angle=s.angle,energy=energy or s.energy}
+        return {id=s.id,x=s.x,y=s.y,angle=s.angle,energy=energy or s.energy,charges=s.charges}
     end
     function G.findClientShield(a,b,proj,rendered)
         if G.authoritative or G.now-(G.remote.received or -100)>=.5 then return end
@@ -277,7 +278,7 @@ function M.install(G,E,root)
             end
             local source=item and G.source(item,0)
             local debit=cost*(source and source.multiplier or 1)
-            if allowed and (snapshot.energy or 0)+1e-7>=debit then
+            if allowed and (snapshot.charges or 0)>0 and (snapshot.predictedEnergy or snapshot.energy or 0)+1e-7>=debit then
                 local shield
                 if not rendered and item and item.body then
                     local pos=item.WorldPosition
@@ -286,7 +287,7 @@ function M.install(G,E,root)
                 shield.radius,shield.halfAngle=C.shieldRadius,C.shieldHalfAngle
                 local t,hit=Core.segmentArc(a,b,shield)
                 if t and (not nearest or t<nearest) and not G.cast(shield,hit,0,owner,true) then
-                    nearest,point=t,hit
+                    nearest,point=t,hit;hit.snapshot=snapshot
                 end
             end
         end
@@ -321,7 +322,7 @@ function M.install(G,E,root)
         elseif G.now-(G.remote.received or -100)<.5 then rings=G.remote.rings;shields=G.remote.shields end
         for _,s in ipairs(shields) do
             local item=not G.authoritative and s.id and E.Entity and E.Entity.FindEntityByID(s.id)
-            drawShield(batch,cam,item and shieldVisual(s,item) or s)
+            if not s.charges or s.charges>0 then drawShield(batch,cam,item and shieldVisual(s,item) or s) end
         end
         for _,r in ipairs(rings) do
             if r.alive~=false and visible(cam,r,160) then

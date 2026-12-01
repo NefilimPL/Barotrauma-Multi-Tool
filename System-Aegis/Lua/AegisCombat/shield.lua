@@ -60,29 +60,10 @@ function M.install(G,E)
         elseif blocked then G.event('shieldhit',s,position) end
         return blocked
     end
-    local function limbPoints(target,contacts)
-        local points=contacts and contacts[target]
-        if points then return points end
-        points={minX=math.huge,maxX=-math.huge,minY=math.huge,maxY=-math.huge}
-        U.each(target.AnimController.Limbs,function(limb)
-            if not limb.IsSevered then
-                local p=limb.WorldPosition
-                local x,y=p.X,p.Y
-                points[#points+1]=x;points[#points+1]=y
-                if x<points.minX then points.minX=x end
-                if x>points.maxX then points.maxX=x end
-                if y<points.minY then points.minY=y end
-                if y>points.maxY then points.maxY=y end
-            end
-        end)
-        if contacts then contacts[target]=points end
-        return points
-    end
-    local function outsideRange(points,x,y,radius)
-        return points.maxX<x-radius or points.minX>x+radius or points.maxY<y-radius or points.minY>y+radius
-    end
-    function G.updateShield(s,ctx,dt,contacts)
-        if not ctx.valid or not ctx.aim or not ctx.damage or G.now<s.brokenUntil or not G.powered(s.item,0) then
+    function G.updateShield(s,ctx,dt)
+        G.updateShieldModule(s.item,dt)
+        if not ctx.valid or not ctx.aim or not ctx.damage or G.now<s.brokenUntil or
+            G.shieldCharges(s.item)<1 or not G.powered(s.item,0) then
             s.shield=nil;return
         end
         if not G.spend(s.item,0,C.shieldIdleCost*dt) then
@@ -90,50 +71,9 @@ function M.install(G,E)
             if source then source.item.Condition=0 end
             s.brokenUntil=G.now+C.shieldCooldown
             G.event('break',s,{x=s.item.WorldPosition.X,y=s.item.WorldPosition.Y})
-            if contacts then for character in pairs(contacts) do contacts[character]=nil end end
             s.shield=nil;return
         end
-        local direction
-        s.shield,direction=geometry(s.item)
-        local pos=s.item.WorldPosition
-        local radius=C.shieldRadius+14
-        local inner,outer=math.max(1,C.shieldRadius-14)^2,radius*radius
-        local facing=math.cos(C.shieldHalfAngle)
-        U.each(E.Character.CharacterList,function(target)
-            if not s.shield then return end
-            local sx,sy=s.shield.x,s.shield.y
-            local points=contacts and contacts[target]
-            -- A character's origin can be far from a ragdolled limb. Only
-            -- reject by the bounds of the exact points sampled this tick.
-            if points and outsideRange(points,sx,sy,radius) then return end
-            if target.Removed or target.IsDead or G.friendly(ctx.owner,target) then return end
-            local nextContact=s.contactTimes[target] or 0
-            if G.now<nextContact then return end
-            if not points then
-                points=limbPoints(target,contacts)
-                if outsideRange(points,sx,sy,radius) then return end
-            end
-            local touched=nil
-            for i=1,#points,2 do
-                local x,y=points[i],points[i+1]
-                local dx,dy=x-sx,y-sy
-                local distance2=dx*dx+dy*dy
-                if distance2>=inner and distance2<=outer then
-                    local dist=math.sqrt(distance2)
-                    if dist>1 and (dx*direction.x+dy*direction.y)/dist>=facing then touched={x=x,y=y} end
-                end
-            end
-            if touched and not G.cast({x=pos.X,y=pos.Y},touched,0,ctx.owner,true) then
-                s.contactTimes[target]=G.now+C.shieldContactInterval
-                if G.blockShield(s,C.shieldContactCost,touched) then
-                    G.damage(target,touched,ctx.owner,C.contactBurn,0,C.contactStun)
-                    G.event('contact',s,touched)
-                end
-                -- Contact and break hooks may move bodies synchronously. Later
-                -- shields in this controller step must sample them again.
-                if contacts then for character in pairs(contacts) do contacts[character]=nil end end
-            end
-        end)
+        s.shield=geometry(s.item)
     end
     local function remove(projectile)
         consumed[projectile]=true

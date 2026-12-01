@@ -4,7 +4,6 @@ import test_vacuum_network
 
 
 class ProtectionListClientTests(test_vacuum_client.VacuumClientTests):
-    mod_directory = 'System-Aegis-No-Headsets'
 
     def catalog(self, blocked=False):
         self.lua.execute("""
@@ -72,7 +71,6 @@ class ProtectionListClientTests(test_vacuum_client.VacuumClientTests):
 
 
 class ProtectionRulesPersistenceTests(test_vacuum_filters.VacuumFilterTests):
-    mod_directory = 'System-Aegis-No-Headsets'
 
     def test_saved_type_protection_covers_future_instances_without_blocking_collection(self):
         self.lua.execute("""
@@ -85,7 +83,6 @@ class ProtectionRulesPersistenceTests(test_vacuum_filters.VacuumFilterTests):
 
 
 class ProtectionCatalogNetworkTests(test_vacuum_network.VacuumNetworkTests):
-    mod_directory = 'System-Aegis-No-Headsets'
 
     def test_named_rule_rows_are_paginated_without_losing_catalog_entries(self):
         self.lua.execute("""

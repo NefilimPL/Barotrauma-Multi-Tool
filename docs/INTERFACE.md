@@ -26,4 +26,4 @@ Dotychczas zapisane reguły nadal działają.
 Latarki mają wąski stożek zamiast oświetlania całego otoczenia. Wkład tarczy jest
 widoczny jako przedmiot w slocie broni, bez dużej kopii nakładanej na jej grafikę.
 
-[Gotowy ZIP](../output/System-Aegis-1.6.1.zip) · [Sloty, moduły i craftowanie](NO-HEADSETS.md)
+[Gotowy ZIP](../output/System-Aegis-1.8.10.zip) · [Sloty, moduły i craftowanie](MODULES.md)

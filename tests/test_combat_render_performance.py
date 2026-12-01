@@ -115,6 +115,5 @@ class ShieldBandsTests(LuaCase):
 
 
 class ModularShieldBandsTests(ShieldBandsTests):
-    mod_directory = 'System-Aegis-No-Headsets'
     frame_size = 156
     clipped_bands = (39, 68, 88, 10)

@@ -7,12 +7,10 @@ ROOT=Path(__file__).resolve().parents[1]
 
 class CombatContentTests(unittest.TestCase):
     def test_combat_tool_matches_vanilla_storage_and_weapon_mount_tags(self):
-        for package in ('System-Aegis', 'System-Aegis-No-Headsets'):
-            with self.subTest(package=package):
-                item=ET.parse(ROOT/package/'aegis_combat.xml').getroot().find('Item')
-                tags=set(item.get('tags').split(','))
-                self.assertTrue(tags & {'smallitem', 'mediumitem'}, 'standard cabinets and crates reject the tool')
-                self.assertIn('mountableweapon', tags, 'weapon holder rejects the tool')
+        item=ET.parse(ROOT/'System-Aegis'/'aegis_combat.xml').getroot().find('Item')
+        tags=set(item.get('tags').split(','))
+        self.assertTrue(tags & {'smallitem', 'mediumitem'}, 'standard cabinets and crates reject the tool')
+        self.assertIn('mountableweapon', tags, 'weapon holder rejects the tool')
 
     def test_aiming_has_native_crosshair_and_hud_enabled(self):
         item=ET.parse(ROOT/'System-Aegis/aegis_combat.xml').getroot().find('Item')
@@ -25,7 +23,7 @@ class CombatContentTests(unittest.TestCase):
         item=ET.parse(ROOT/'System-Aegis/aegis_combat.xml').getroot().find('Item')
         container=item.find('ItemContainer')
         self.assertEqual(container.get('capacity'),'1')
-        self.assertEqual(len(container.findall('SlotIcon')),1)
+        self.assertEqual({icon.get('slotindex') for icon in container.findall('SlotIcon')}, {'0', '1'})
 
     def test_weapon_rig_matches_lower_grips_and_inset_lamp(self):
         item=ET.parse(ROOT/'System-Aegis/aegis_combat.xml').getroot().find('Item')

@@ -5,7 +5,7 @@ from lua_support import LuaCase
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD = ROOT / 'System-Aegis-No-Headsets'
+MOD = ROOT / 'System-Aegis'
 
 
 class PresentationContentTests(unittest.TestCase):
@@ -87,7 +87,6 @@ class PresentationContentTests(unittest.TestCase):
 
 
 class NativeControlRelayTests(LuaCase):
-    mod_directory = 'System-Aegis-No-Headsets'
 
     def setUp(self):
         super().setUp()
@@ -138,7 +137,6 @@ class NativeControlRelayTests(LuaCase):
 
 
 class CombinedPanelModelTests(LuaCase):
-    mod_directory = 'System-Aegis-No-Headsets'
 
     def test_mode_labels_follow_actual_combat_precedence(self):
         self.lua.execute("""
@@ -162,7 +160,6 @@ class CombinedPanelModelTests(LuaCase):
 
 
 class CombinedPanelClientTests(LuaCase):
-    mod_directory = 'System-Aegis-No-Headsets'
 
     def setUp(self):
         super().setUp()
@@ -301,7 +298,6 @@ class CombinedPanelClientTests(LuaCase):
 
 
 class SuitConeLightTests(LuaCase):
-    mod_directory = 'System-Aegis-No-Headsets'
 
     def test_helmet_uses_native_cone_template_follows_head_and_loses_power(self):
         self.lua.execute("""
@@ -335,7 +331,6 @@ class SuitConeLightTests(LuaCase):
 
 
 class SuitSwimBoostTests(LuaCase):
-    mod_directory = 'System-Aegis-No-Headsets'
 
     def test_boost_only_applies_to_a_powered_impeller_during_the_swim_step(self):
         self.lua.execute("""

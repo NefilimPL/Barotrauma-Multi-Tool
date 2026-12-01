@@ -5,17 +5,16 @@ from lua_support import ROOT, LuaCase
 
 class CombatAdapterTests(LuaCase):
     def test_handheld_welding_ray_can_hit_the_fixture_of_a_broken_wall(self):
-        for mod in ('System-Aegis', 'System-Aegis-No-Headsets'):
-            for filename in ('aegis_combat.xml', 'aegis_tools.xml'):
-                for tool in ET.parse(ROOT / mod / filename).getroot().iter('RepairTool'):
-                    if float(tool.get('structurefixamount', '0')) > 0:
-                        with self.subTest(mod=mod, filename=filename):
-                            self.assertNotEqual(tool.get('repairthroughholes', 'false').lower(), 'true')
+        for filename in ('aegis_combat.xml', 'aegis_tools.xml'):
+            for tool in ET.parse(ROOT / 'System-Aegis' / filename).getroot().iter('RepairTool'):
+                if float(tool.get('structurefixamount', '0')) > 0:
+                    with self.subTest(filename=filename):
+                        self.assertNotEqual(tool.get('repairthroughholes', 'false').lower(), 'true')
 
     def test_shield_and_shot_spend_the_same_physical_source(self):
-        self.lua.execute('insert(0,20,false);insert(1,60,true);G.spend(gun,0,1);G.shieldDebit(gun,4)')
+        self.lua.execute('insert(0,20,false);installShield();G.spend(gun,0,1);G.shieldDebit(gun,4)')
         self.assertEqual(self.lua.eval('gun.OwnInventory.GetItemAt(0).Condition'),15)
-        self.assertEqual(self.lua.eval('gun.OwnInventory.GetItemAt(1).Condition'),60)
+        self.assertEqual(self.lua.eval('gun.OwnInventory.GetItemAt(1).Condition'),80)
 
     def test_bot_combat_permission_is_automatic_but_player_checkbox_is_preserved(self):
         self.lua.execute('''
@@ -46,6 +45,9 @@ class CombatAdapterTests(LuaCase):
             gun = {Prefab={Identifier={Value='aegiscombattool'}},ID=42,Condition=100,Components={}}
             local slots = {}
             gun.OwnInventory={GetItemAt=function(i) return slots[i] end}
+            function installShield()
+                slots[1]={Prefab={Identifier={Value='aegisshieldmodule'}},Condition=100,MaxCondition=100}
+            end
             function insert(i,energy,rod)
                 slots[i]={ConditionPercentage=energy,Condition=energy,MaxCondition=100,
                     HasTag=function(tag) return (rod and tag=='reactorfuel') or (not rod and tag=='mobilebattery') end}
@@ -240,7 +242,3 @@ class LeakReachTests(LuaCase):
             check(true)
             check(false)
         ''')
-
-
-class ModularLeakReachTests(LeakReachTests):
-    mod_directory = 'System-Aegis-No-Headsets'

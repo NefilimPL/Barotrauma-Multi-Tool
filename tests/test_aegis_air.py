@@ -21,12 +21,7 @@ class SuitFetchInterruptionTests(LuaCase):
         ''')
 
 
-class ModularSuitFetchInterruptionTests(SuitFetchInterruptionTests):
-    mod_directory = 'System-Aegis-No-Headsets'
-
-
 class SuitAirTests(LuaCase):
-    mod_directory = 'System-Aegis-No-Headsets'
 
     def setUp(self):
         super().setUp()

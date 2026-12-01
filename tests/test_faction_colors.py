@@ -5,7 +5,7 @@ from pathlib import Path
 from lua_support import LuaRuntime
 
 ROOT = Path(__file__).resolve().parents[1]
-MOD = ROOT / 'System-Aegis-No-Headsets'
+MOD = ROOT / 'System-Aegis'
 KEYS = ('pirates', 'descendens', 'coalition', 'separatists', 'husk', 'clowns')
 FAMILIES = {'suit': 'aegisservosuit', 'servo': 'aegisservomodule', 'impeller': 'aegisimpellermodule'}
 

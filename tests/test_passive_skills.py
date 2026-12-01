@@ -2,7 +2,6 @@ from lua_support import ROOT, LuaCase
 
 
 class ModularReleaseSkillTests(LuaCase):
-    mod_directory = 'System-Aegis-No-Headsets'
 
     def test_combat_autorun_does_not_install_periodic_training(self):
         self.lua.execute("""

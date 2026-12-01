@@ -40,6 +40,7 @@ function M.install(G,E)
         for _,s in ipairs(rows) do
             m.WriteUInt16(s.item.ID);m.WriteUInt16(s.owner.ID);m.WriteByte(modes[s.mode] or 0)
             m.WriteBoolean(s.open==true);m.WriteBoolean(s.swimming==true);m.WriteSingle(G.energy(s.item))
+            m.WriteBoolean(G.hasArm(s.item));m.WriteBoolean(G.hasImpeller(s.item))
             m.WriteBoolean(s.active==true)
             m.WriteUInt16(s.shots or 0)
             m.WriteBoolean(s.ballisticShot==true)
@@ -66,6 +67,7 @@ function M.install(G,E)
             for i=1,count do
                 local id,ownerId,mode=m.ReadUInt16(),m.ReadUInt16(),names[m.ReadByte()]
                 local open,swimming,charge=m.ReadBoolean(),m.ReadBoolean(),m.ReadSingle()
+                local hasArm,hasImpeller=m.ReadBoolean(),m.ReadBoolean()
                 local active=m.ReadBoolean()
                 local shots=m.ReadUInt16()
                 local ballisticShot=m.ReadBoolean()
@@ -96,6 +98,7 @@ function M.install(G,E)
                 if G.is(item) and owner and mode and charge==charge then
                     local s=G.state(item);seen[item]=true
                     s.owner=owner;s.mode=mode;s.open=open;s.swimming=swimming;s.charge=charge
+                    s.hasArm=hasArm;s.hasImpeller=hasImpeller
                     s.active=active and target~=nil;s.target=target;s.received=G.now;s.shots=shots;s.ballisticShot=ballisticShot
                     s.sonar=sonar;s.sonarActive=sonarActive;s.lastPulse=lastPulse
                     s.minerals=minerals

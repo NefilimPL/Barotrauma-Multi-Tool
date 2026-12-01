@@ -4,7 +4,6 @@ from lua_support import ROOT, LuaCase
 
 
 class CabinetPackDiscoveryTests(LuaCase):
-    mod_directory = 'System-Aegis-No-Headsets'
 
     def test_discovery_uses_pack_index_and_checks_current_cabinet_access(self):
         self.lua.execute("""
@@ -44,8 +43,7 @@ class CabinetPackDiscoveryTests(LuaCase):
 class SuitCabinetTests(LuaCase):
     def test_all_aegis_families_can_be_returned_to_a_dive_locker(self):
         for filename in ('System-Aegis/aegis_suit.xml',
-                         'System-Aegis-No-Headsets/aegis_suit.xml',
-                         'System-Aegis-No-Headsets/aegis_factions.xml'):
+                         'System-Aegis/aegis_factions.xml'):
             for suit in ET.parse(ROOT / filename).getroot().findall('Item'):
                 identifier = suit.get('identifier', '')
                 if not identifier.startswith('aegisservosuit'):

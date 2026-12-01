@@ -38,10 +38,12 @@ function Module.new(E)
         return true
     end
     function G.shieldDebit(item,cost)
+        if G.shieldCharges(item)<1 then return false,true end
         local source=G.source(item,0)
         local blocked,broken=Core.shieldHit(source,cost)
         if source then source.item.Condition=source.condition*source.item.MaxCondition/100 end
-        return blocked,broken
+        if blocked then G.consumeShieldCharge(item) end
+        return blocked,broken or G.shieldCharges(item)==0
     end
     function G.owner(item)
         local owner=item.ParentInventory and item.ParentInventory.Owner
@@ -142,13 +144,11 @@ function Module.new(E)
         AI.executing={}
         AI.activeCombat={}
         if G.clearProjectiles then G.clearProjectiles() end
-        if G.clearPassiveSkills then G.clearPassiveSkills() end
         if G.clearShieldTracking then G.clearShieldTracking() end
         if G.clearVisuals then G.clearVisuals() end
     end
     function G.dispose()
         G.cleanup()
-        if G.disposePassiveSkills then G.disposePassiveSkills() end
         if G.disposeDiagnostics then G.disposeDiagnostics() end
         if E.Hook and E.Hook.Remove then
             E.Hook.Remove('think','aegis.combat.update')
@@ -161,6 +161,7 @@ function Module.new(E)
         end
         G.patches={}
     end
+    require('AegisCombat.shield_module').install(G,E)
     return G
 end
 return Module
