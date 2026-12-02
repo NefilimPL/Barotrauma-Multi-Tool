@@ -178,8 +178,10 @@ class ModularSuitTests(VariantLuaCase):
             assert(G.hasArm(suit) and G.hasImpeller(suit))
             slots[2],slots[3]=slots[3],slots[2]
             assert(not G.hasArm(suit) and not G.hasImpeller(suit))
+            assert(not G.installedModule(suit,'servo'))
             slots[2]=part('aegisservomodule');slots[2].Condition=0
             assert(not G.hasArm(suit))
+            assert(G.installedModule(suit,'servo')==slots[2])
         """)
 
     def test_removing_servo_releases_grip_and_clears_pending_action(self):

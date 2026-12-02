@@ -69,11 +69,12 @@ class AegisBeamRenderingTests(LuaCase):
                 G.disposeSuitUI=function() end
             end}
             item={};owner={AnimController={Limbs={}}};target={WorldPosition=vec(300,0)}
-            state={mode='combat',active=true,target={kind='combat',entity=target,point={x=300,y=0}},
+            state={mode='combat',hasArm=true,hasImpeller=true,active=true,target={kind='combat',entity=target,point={x=300,y=0}},
                 lastPulse={x=300,y=0},shotTime=1}
             pose={elbow={x=40,y=20},tip={x=80,y=0},muzzle={x=104,y=0},angle=0}
             G={now=1,authoritative=true,states={[item]=state},
                 equipped=function() return item end,owner=function() return owner end,
+                installedModule=function() return {Condition=100} end,
                 mount=function() return {x=0,y=0},0,1 end,
                 attachment=function() return {x=0,y=0} end,
                 toolPose=function() return pose end,
@@ -129,7 +130,7 @@ class AegisBeamRenderingTests(LuaCase):
         self.lua.execute("""
             local second={AnimController={Limbs={}}};local secondItem={}
             state.owner=owner
-            G.states[secondItem]={mode='off',owner=second}
+            G.states[secondItem]={mode='off',owner=second,hasArm=true,hasImpeller=true}
             G.equipped=function(c) return c==owner and item or secondItem end
             local mount=G.mount;local fail=true
             G.mount=function(c,drawPose)
@@ -139,7 +140,7 @@ class AegisBeamRenderingTests(LuaCase):
             draw(owner,{spriteBatch={},cam=cam})
             assert(G.drawError,'failed frame was not diagnosed')
             draw(second,{spriteBatch={},cam=cam})
-            assert(#draws==5,'second wearer lost both arm and fan')
+            assert(#draws==6,'second wearer lost both arm and fan')
             fail=false;G.now=G.now+1
             render()
             local fan=false

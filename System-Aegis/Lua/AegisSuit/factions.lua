@@ -23,7 +23,7 @@ function F.key(item)
     local r=records[U.itemId(item)]
     return r and r.key or 'pirates'
 end
-local assets={atlas='suit-v2.png',housing='impeller-housing.png',servo='servo-module.png',
+local assets={atlas='suit-v2.png',housing='impeller-housing.png',servo='servo-module.png',mount='servo-mount.png',
     impeller='impeller-module.png',packed='packed-suit.png',rack='rack-suit.png',window='rack-window-v2.png'}
 function F.path(key,asset)
     local name=assert(assets[asset],'unknown faction asset')
@@ -33,7 +33,15 @@ function F.path(key,asset)
     assert(records[F.id('suit',key)],'unknown faction palette')
     return 'Assets/Factions/'..key..'/'..name
 end
--- Every style uses the same atlas slots and servo pivot coordinates.
+-- Frame rectangles are shared. The upper link pin centers are measured in each sprite.
+F.servoUpperPins={
+    pirates={25.5,25.5,144.5,25.5},
+    descendens={24,25,145,25},
+    coalition={25,25,144.5,24.5},
+    separatists={25,25,145,25},
+    husk={24,25,145.5,25},
+    clowns={23,25,146.5,25},
+}
 local frames=require('AegisSuit.atlas')
 function F.frame(key,name)
     assert(records[F.id('suit',key)],'unknown faction')

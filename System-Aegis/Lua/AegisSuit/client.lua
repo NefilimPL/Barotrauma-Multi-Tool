@@ -54,6 +54,21 @@ function M.install(G,E,root)
     -- so the same order applies in the engine's deferred character pass.
     local step=1e-5
     local noEffects=E.LuaUserData.CreateEnumTable('Microsoft.Xna.Framework.Graphics.SpriteEffects').None
+    -- Both frames put the bearing in the upper center, on the axis of the arm's first pin.
+    local packWidth,packHeight=96,128
+    local packOrigin=E.Vector2(packWidth/2,packHeight/4)
+    local packRight=E.Rectangle(0,0,packWidth,packHeight)
+    local packLeft=E.Rectangle(packWidth,0,packWidth,packHeight)
+    local packScale=E.Vector2(.30,.30)
+    local function linkPins(x,y,endX,endY)
+        local dx,dy=endX-x,endY-y
+        return {origin=E.Vector2(x,y),span=math.sqrt(dx*dx+dy*dy),angle=math.atan2(dy,dx)}
+    end
+    local upperPins={}
+    for key,pins in pairs(Factions.servoUpperPins) do
+        upperPins[key]=linkPins(table.unpack(pins))
+    end
+    local lowerPins=linkPins(19.5,20.5,143,20.5)
     local function backDepth(owner)
         local anim=owner.AnimController
         local depth=0
@@ -61,8 +76,8 @@ function M.install(G,E,root)
             local sprite=limb.ActiveSprite
             if sprite then depth=math.max(depth,sprite.Depth) end
         end)
-        if owner.SelectedItem or owner.SelectedSecondaryItem then depth=depth+anim.GetDepthOffset() end
-        return math.min(depth,.999)
+        local offset=(owner.SelectedItem or owner.SelectedSecondaryItem) and anim.GetDepthOffset() or 0
+        return math.min(depth+offset,.999)
     end
     local function screen(cam,p) return E.Vector2(p.x,-p.y) end
     local function sprite(batch,cam,atlas,key,point,rotation,scale,origin,depth)
@@ -71,9 +86,10 @@ function M.install(G,E,root)
         atlas.Origin=origin or E.Vector2(r[3]/2,r[4]/2)
         atlas.Draw(batch,screen(cam,point),E.Color.White,atlas.Origin,rotation or 0,E.Vector2(scale,scale),noEffects,depth)
     end
-    local function link(batch,cam,atlas,key,a,b,span,origin,depth)
+    local function link(batch,cam,atlas,key,a,b,pins,depth)
         local dx,dy=b.x-a.x,b.y-a.y
-        sprite(batch,cam,atlas,key,a,-math.atan2(dy,dx),math.sqrt(dx*dx+dy*dy)/span,origin,depth)
+        sprite(batch,cam,atlas,key,a,-math.atan2(dy,dx)-pins.angle,
+            math.sqrt(dx*dx+dy*dy)/pins.span,pins.origin,depth)
     end
     local function drawPulseHead(batch,cam,pose,depth)
         -- Original pulse-laser rail/barrel, uniformly miniaturized. Origins
@@ -180,12 +196,19 @@ function M.install(G,E,root)
         if not next(G.states) then return end
         local item=G.equipped(owner)
         local s=item and G.states[item]
-        if not s or (s.owner and s.owner~=owner) or not (s.hasArm or s.hasImpeller) then return end
-        local base,bodyRotation=G.mount(owner,true)
+        if not s or (s.owner and s.owner~=owner) then return end
+        local servo=G.installedModule(item,'servo')
+        if not servo and not s.hasImpeller then return end
+        local base,bodyRotation,facing=G.mount(owner,true)
         local sp=cam.WorldToScreen(E.Vector2(base.x,base.y))
         local viewport=gui.Canvas.Rect
         if sp.X<=-300 or sp.Y<=-300 or sp.X>=viewport.Width+300 or sp.Y>=viewport.Height+300 then return end
         local depth=backDepth(owner)
+        if servo then
+            local pack=skin(Factions.key(item),'mount')
+            pack.SourceRect=facing<0 and packLeft or packRight
+            pack.Draw(batch,screen(cam,base),E.Color.White,packOrigin,-bodyRotation,packScale,noEffects,depth+11*step)
+        end
         if s.hasImpeller then
             local part=G.module and G.module(item,'impeller')
             local housing=skin(Factions.key(part or item),'housing')
@@ -195,23 +218,25 @@ function M.install(G,E,root)
             housing.Draw(batch,screen(cam,motor),E.Color.White,housing.Origin,-bodyRotation,
                 E.Vector2(housingSize,housingSize),noEffects,depth+9*step)
         end
-        if not s.hasArm then return end
-        local part=G.module and G.module(item,'servo')
-        local atlas=skin(Factions.key(part or item),'atlas')
-        local target=s.target
-        if target and target.entity and not target.entity.Removed and target.kind~='weld' then target.point=U.point(target.entity.WorldPosition) end
-        local flash=s.lastPulse and G.now-(s.shotTime or -100)<C.pulseDuration
-        local pose=G.toolPose(owner,s,true,flash and s.lastPulse or nil)
-        link(batch,cam,atlas,'upper',base,pose.elbow,125,E.Vector2(22,25),depth+8*step)
-        link(batch,cam,atlas,'lower',pose.elbow,pose.tip,123.5,E.Vector2(19.5,20.5),depth+7*step)
-        if s.mode=='combat' then drawPulseHead(batch,cam,pose,depth+6*step)
-        else sprite(batch,cam,atlas,target and target.kind=='grab' and 'orange' or 'blue',
-            pose.tip,-pose.angle,.32,E.Vector2(18.5,27),depth+6*step) end
-        local short=not target or (target.kind~='repair' and target.kind~='weld') or
-            (target.point.x-pose.muzzle.x)^2+(target.point.y-pose.muzzle.y)^2<=(C.repairBeam+C.contactSlack+2)^2
-        local beam=target and target.kind~='combat' and s.active and short and target.point
-        if beam then
-            softBeam(batch,cam,pose.muzzle,beam,colors[target.kind],target.kind~='grab',depth+step)
+        if not servo then return end
+        if s.hasArm and servo.Condition>0 then
+            local key=Factions.key(servo)
+            local atlas=skin(key,'atlas')
+            local target=s.target
+            if target and target.entity and not target.entity.Removed and target.kind~='weld' then target.point=U.point(target.entity.WorldPosition) end
+            local flash=s.lastPulse and G.now-(s.shotTime or -100)<C.pulseDuration
+            local pose=G.toolPose(owner,s,true,flash and s.lastPulse or nil)
+            link(batch,cam,atlas,'upper',base,pose.elbow,upperPins[key],depth+8*step)
+            link(batch,cam,atlas,'lower',pose.elbow,pose.tip,lowerPins,depth+7*step)
+            if s.mode=='combat' then drawPulseHead(batch,cam,pose,depth+6*step)
+            else sprite(batch,cam,atlas,target and target.kind=='grab' and 'orange' or 'blue',
+                pose.tip,-pose.angle,.32,E.Vector2(18.5,27),depth+6*step) end
+            local short=not target or (target.kind~='repair' and target.kind~='weld') or
+                (target.point.x-pose.muzzle.x)^2+(target.point.y-pose.muzzle.y)^2<=(C.repairBeam+C.contactSlack+2)^2
+            local beam=target and target.kind~='combat' and s.active and short and target.point
+            if beam then
+                softBeam(batch,cam,pose.muzzle,beam,colors[target.kind],target.kind~='grab',depth+step)
+            end
         end
     end
     G.patch('draw','Barotrauma.Character','Draw',function(owner,p)
