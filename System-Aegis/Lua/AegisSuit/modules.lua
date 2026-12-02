@@ -12,12 +12,16 @@ function M.is(part,kind)
     return M.matches(part,kind) and part.Condition>0
 end
 function M.install(G,E)
-    function G.module(item,kind)
+    function G.installedModule(item,kind)
         local slot=slots[kind]
         if not slot then return nil end
         local inv=G.container(item,1)
         local part=inv and inv.GetItemAt(slot)
-        if M.is(part,kind) then return part end
+        if M.matches(part,kind) then return part end
+    end
+    function G.module(item,kind)
+        local part=G.installedModule(item,kind)
+        if part and part.Condition>0 then return part end
     end
     function G.hasArm(item) return G.module(item,'servo')~=nil end
     function G.hasImpeller(item) return G.module(item,'impeller')~=nil end

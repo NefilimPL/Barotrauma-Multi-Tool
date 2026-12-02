@@ -155,6 +155,7 @@ class FactionRenderingTests(unittest.TestCase):
             G={now=1,authoritative=true,states={[suit]=state},
                 equipped=function() return suit end,owner=function() return owner end,
                 module=function(_,kind) return kind=='servo' and arm or motor end,
+                installedModule=function() return arm end,
                 mount=function() return {x=0,y=0},0,1 end,attachment=function() return {x=0,y=0} end,
                 toolPose=function() return {elbow={x=40,y=20},tip={x=80,y=0},muzzle={x=104,y=0},angle=0} end,
                 patch=function(name,_,_,fn) if name=='draw' then draw=fn end end}
@@ -167,25 +168,27 @@ class FactionRenderingTests(unittest.TestCase):
 
     def test_mixed_modules_render_their_actual_installed_colors(self):
         self.lua.execute("""
-            render();local armSeen,fanSeen=false,false
+            render();local armSeen,fanSeen,mountSeen=false,false,false
             for _,path in ipairs(draws) do
                 if path=='mod/Assets/Factions/coalition/suit-v2.png' then armSeen=true end
                 if path=='mod/Assets/Factions/husk/impeller-housing.png' then fanSeen=true end
+                if path=='mod/Assets/Factions/descendens/servo-mount.png' then mountSeen=true end
                 assert(path~='mod/Assets/Factions/descendens/suit-v2.png','body paint overrode module paint')
             end
-            assert(armSeen and fanSeen)
+            assert(armSeen and fanSeen and mountSeen,'the mount finish must match the suit')
         """)
 
     def test_sprite_cache_is_bounded_and_released_on_reload(self):
         self.lua.execute("""
             local F=require('AegisSuit.factions')
             for _,key in ipairs(F.order) do
-                arm={Prefab={Identifier={Value=F.id('servo',key)}}}
+                suit.Prefab.Identifier.Value=F.id('suit',key)
+                arm={Condition=100,Prefab={Identifier={Value=F.id('servo',key)}}}
                 motor={Prefab={Identifier={Value=F.id('impeller',key)}}}
                 render()
             end
             local n=#sprites;for _=1,100 do render() end
-            assert(#sprites==n and n<=15,'sprite allocation per frame')
+            assert(#sprites==n and n==21,'expected three textures per faction plus three effect sprites')
             G.disposeClient();for _,s in ipairs(sprites) do assert(s.removed,'cached sprite leaked') end
         """)
 
@@ -222,7 +225,7 @@ class FactionRenderingTests(unittest.TestCase):
         """)
 
     def test_removed_modules_do_not_draw_in_any_color(self):
-        self.lua.execute("render();state.hasArm=false;state.hasImpeller=false;render();assert(#draws==0)")
+        self.lua.execute("render();arm=nil;motor=nil;state.hasImpeller=false;render();assert(#draws==0)")
 
 
 class FactionFrameTests(unittest.TestCase):
