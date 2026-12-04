@@ -21,7 +21,7 @@
     <Sprite texture="%ModDir%/Assets/Factions/descendens/dropped-suit.png" sourcerect="0,0,160,120" size="8,8" origin="0.5,0.73" depth="0.55" compress="true" />
     <ContainedSprite name="Aegis upright suit" allowedcontainertags="divingsuitcontainervertical" texture="%ModDir%/Assets/Factions/descendens/rack-suit.png" sourcerect="0,0,111,222" size="7.990990991,7.990990991" origin="0.5,0.5" depth="0.55" compress="true" />
     <ContainedSprite name="Aegis window suit" allowedcontainertags="divingsuitcontainerwindow" texture="%ModDir%/Assets/Factions/descendens/rack-window-v2.png" sourcerect="0,0,80,218" size="8,8" origin="-0.12,-0.14" depth="0.55" compress="true" />
-    <ContainedSprite name="Aegis horizontal suit" allowedcontainertags="divingsuitcontainerhorizontal" texture="%ModDir%/Assets/Factions/descendens/packed-suit.png" sourcerect="0,0,179,73" size="7.977653631,8.02739726" origin="0.5,0.5" depth="0.55" compress="true" />
+    <ContainedSprite name="Aegis horizontal suit" allowedcontainertags="divingsuitcontainerhorizontal" texture="%ModDir%/Assets/Factions/descendens/packed-suit.png" sourcerect="0,0,714,293" size="2,2" origin="0.5,0.5" depth="0.55" compress="true" />
     <ContainedSprite name="Aegis suit holder" allowedcontainertags="divingsuitcontainer" texture="%ModDir%/Assets/Factions/descendens/rack-suit.png" sourcerect="0,0,111,222" size="7.990990991,7.990990991" origin="0.5,0.5" depth="0.55" compress="true" />
     <Body width="1200" height="430" density="20" />
     <Wearable slots="OuterClothes" msg="ItemMsgEquipSelect" displaycontainedstatus="true" canbeselected="false" canbepicked="true" pickkey="Select">
@@ -157,7 +157,7 @@
     <Sprite texture="%ModDir%/Assets/Factions/coalition/dropped-suit.png" sourcerect="0,0,160,120" size="8,8" origin="0.5,0.73" depth="0.55" compress="true" />
     <ContainedSprite name="Aegis upright suit" allowedcontainertags="divingsuitcontainervertical" texture="%ModDir%/Assets/Factions/coalition/rack-suit.png" sourcerect="0,0,111,222" size="7.990990991,7.990990991" origin="0.5,0.5" depth="0.55" compress="true" />
     <ContainedSprite name="Aegis window suit" allowedcontainertags="divingsuitcontainerwindow" texture="%ModDir%/Assets/Factions/coalition/rack-window-v2.png" sourcerect="0,0,80,218" size="8,8" origin="-0.12,-0.14" depth="0.55" compress="true" />
-    <ContainedSprite name="Aegis horizontal suit" allowedcontainertags="divingsuitcontainerhorizontal" texture="%ModDir%/Assets/Factions/coalition/packed-suit.png" sourcerect="0,0,179,73" size="7.977653631,8.02739726" origin="0.5,0.5" depth="0.55" compress="true" />
+    <ContainedSprite name="Aegis horizontal suit" allowedcontainertags="divingsuitcontainerhorizontal" texture="%ModDir%/Assets/Factions/coalition/packed-suit.png" sourcerect="0,0,714,293" size="2,2" origin="0.5,0.5" depth="0.55" compress="true" />
     <ContainedSprite name="Aegis suit holder" allowedcontainertags="divingsuitcontainer" texture="%ModDir%/Assets/Factions/coalition/rack-suit.png" sourcerect="0,0,111,222" size="7.990990991,7.990990991" origin="0.5,0.5" depth="0.55" compress="true" />
     <Body width="1200" height="430" density="20" />
     <Wearable slots="OuterClothes" msg="ItemMsgEquipSelect" displaycontainedstatus="true" canbeselected="false" canbepicked="true" pickkey="Select">
@@ -293,7 +293,7 @@
     <Sprite texture="%ModDir%/Assets/Factions/separatists/dropped-suit.png" sourcerect="0,0,160,120" size="8,8" origin="0.5,0.73" depth="0.55" compress="true" />
     <ContainedSprite name="Aegis upright suit" allowedcontainertags="divingsuitcontainervertical" texture="%ModDir%/Assets/Factions/separatists/rack-suit.png" sourcerect="0,0,111,222" size="7.990990991,7.990990991" origin="0.5,0.5" depth="0.55" compress="true" />
     <ContainedSprite name="Aegis window suit" allowedcontainertags="divingsuitcontainerwindow" texture="%ModDir%/Assets/Factions/separatists/rack-window-v2.png" sourcerect="0,0,80,218" size="8,8" origin="-0.12,-0.14" depth="0.55" compress="true" />
-    <ContainedSprite name="Aegis horizontal suit" allowedcontainertags="divingsuitcontainerhorizontal" texture="%ModDir%/Assets/Factions/separatists/packed-suit.png" sourcerect="0,0,179,73" size="7.977653631,8.02739726" origin="0.5,0.5" depth="0.55" compress="true" />
+    <ContainedSprite name="Aegis horizontal suit" allowedcontainertags="divingsuitcontainerhorizontal" texture="%ModDir%/Assets/Factions/separatists/packed-suit.png" sourcerect="0,0,714,293" size="2,2" origin="0.5,0.5" depth="0.55" compress="true" />
     <ContainedSprite name="Aegis suit holder" allowedcontainertags="divingsuitcontainer" texture="%ModDir%/Assets/Factions/separatists/rack-suit.png" sourcerect="0,0,111,222" size="7.990990991,7.990990991" origin="0.5,0.5" depth="0.55" compress="true" />
     <Body width="1200" height="430" density="20" />
     <Wearable slots="OuterClothes" msg="ItemMsgEquipSelect" displaycontainedstatus="true" canbeselected="false" canbepicked="true" pickkey="Select">
@@ -429,7 +429,7 @@
     <Sprite texture="%ModDir%/Assets/Factions/husk/dropped-suit.png" sourcerect="0,0,160,120" size="8,8" origin="0.5,0.73" depth="0.55" compress="true" />
     <ContainedSprite name="Aegis upright suit" allowedcontainertags="divingsuitcontainervertical" texture="%ModDir%/Assets/Factions/husk/rack-suit.png" sourcerect="0,0,111,222" size="7.990990991,7.990990991" origin="0.5,0.5" depth="0.55" compress="true" />
     <ContainedSprite name="Aegis window suit" allowedcontainertags="divingsuitcontainerwindow" texture="%ModDir%/Assets/Factions/husk/rack-window-v2.png" sourcerect="0,0,80,218" size="8,8" origin="-0.12,-0.14" depth="0.55" compress="true" />
-    <ContainedSprite name="Aegis horizontal suit" allowedcontainertags="divingsuitcontainerhorizontal" texture="%ModDir%/Assets/Factions/husk/packed-suit.png" sourcerect="0,0,179,73" size="7.977653631,8.02739726" origin="0.5,0.5" depth="0.55" compress="true" />
+    <ContainedSprite name="Aegis horizontal suit" allowedcontainertags="divingsuitcontainerhorizontal" texture="%ModDir%/Assets/Factions/husk/packed-suit.png" sourcerect="0,0,714,293" size="2,2" origin="0.5,0.5" depth="0.55" compress="true" />
     <ContainedSprite name="Aegis suit holder" allowedcontainertags="divingsuitcontainer" texture="%ModDir%/Assets/Factions/husk/rack-suit.png" sourcerect="0,0,111,222" size="7.990990991,7.990990991" origin="0.5,0.5" depth="0.55" compress="true" />
     <Body width="1200" height="430" density="20" />
     <Wearable slots="OuterClothes" msg="ItemMsgEquipSelect" displaycontainedstatus="true" canbeselected="false" canbepicked="true" pickkey="Select">
@@ -565,7 +565,7 @@
     <Sprite texture="%ModDir%/Assets/Factions/clowns/dropped-suit.png" sourcerect="0,0,160,120" size="8,8" origin="0.5,0.73" depth="0.55" compress="true" />
     <ContainedSprite name="Aegis upright suit" allowedcontainertags="divingsuitcontainervertical" texture="%ModDir%/Assets/Factions/clowns/rack-suit.png" sourcerect="0,0,111,222" size="7.990990991,7.990990991" origin="0.5,0.5" depth="0.55" compress="true" />
     <ContainedSprite name="Aegis window suit" allowedcontainertags="divingsuitcontainerwindow" texture="%ModDir%/Assets/Factions/clowns/rack-window-v2.png" sourcerect="0,0,80,218" size="8,8" origin="-0.12,-0.14" depth="0.55" compress="true" />
-    <ContainedSprite name="Aegis horizontal suit" allowedcontainertags="divingsuitcontainerhorizontal" texture="%ModDir%/Assets/Factions/clowns/packed-suit.png" sourcerect="0,0,179,73" size="7.977653631,8.02739726" origin="0.5,0.5" depth="0.55" compress="true" />
+    <ContainedSprite name="Aegis horizontal suit" allowedcontainertags="divingsuitcontainerhorizontal" texture="%ModDir%/Assets/Factions/clowns/packed-suit.png" sourcerect="0,0,714,293" size="2,2" origin="0.5,0.5" depth="0.55" compress="true" />
     <ContainedSprite name="Aegis suit holder" allowedcontainertags="divingsuitcontainer" texture="%ModDir%/Assets/Factions/clowns/rack-suit.png" sourcerect="0,0,111,222" size="7.990990991,7.990990991" origin="0.5,0.5" depth="0.55" compress="true" />
     <Body width="1200" height="430" density="20" />
     <Wearable slots="OuterClothes" msg="ItemMsgEquipSelect" displaycontainedstatus="true" canbeselected="false" canbepicked="true" pickkey="Select">

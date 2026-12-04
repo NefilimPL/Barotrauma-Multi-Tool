@@ -6,26 +6,58 @@ from lua_support import ROOT, LuaCase
 class AegisSpriteResolutionTests(LuaCase):
     def test_only_the_world_and_contained_sprites_get_draw_scaling(self):
         self.lua.execute('''
-            local world,rack,icon,tool,vanilla={},{},{},{},{}
-            local function sprite(file,x,y,texture)
-                return {RelativeSize={X=x,Y=y},FilePath={Value=file},Loaded=texture~=nil,Texture=texture}
-            end
+            local world={RelativeSize={X=8,Y=8}}
+            local rack={RelativeSize={X=7.99,Y=7.99}}
+            local icon={RelativeSize={X=8,Y=8}}
+            local tool={RelativeSize={X=7.991,Y=7.991}}
+            local vanilla={RelativeSize={X=8,Y=8}}
             local hooks={}
-            local E={ItemPrefab={Prefabs={aegisservosuit={Sprite=sprite('world',8,8,world),
-                InventoryIcon=sprite('icon',8,8,icon),ContainedSprites={{Sprite=sprite('rack',7.99,8.02)}}},
-                aegiscombattool={Sprite=sprite('tool',7.991,7.991,tool)}}},
-                LuaUserData={RegisterType=function() end},Vector2=function(x,y) return {X=x,Y=y} end}
-            local G={patch=function(_,_,method,handler) hooks[method]=handler end}
+            local E={ItemPrefab={Prefabs={aegisservosuit={Sprite=world,InventoryIcon=icon,
+                ContainedSprites={{Sprite=rack}}},aegiscombattool={Sprite=tool}}},
+                LuaUserData={RegisterType=function() end,MakeFieldAccessible=function() end,
+                CreateEnumTable=function() return {Static=0,Dynamic=1} end},Single=function(value) return value end}
+            local G={patch=function(_,class,method,handler)
+                assert(class:match('^Barotrauma%.'),'sandbox rejected '..class)
+                hooks[class..'.'..method]=handler
+            end}
             require('AegisCombat.item_sprites').install(G,E)
-            hooks.LoadTexture(nil,{file='rack',ReturnValue=rack})
-            hooks.LoadTexture(nil,{file='icon',ReturnValue=icon})
-            local expected={{world,8,8},{rack,7.99,8.02},{tool,7.991,7.991},{icon,1,1},{vanilla,1,1}}
+            local expected={{world,8},{rack,7.99},{tool,7.991},{icon,1},{vanilla,1}}
             for _,row in ipairs(expected) do
-                local args={texture=row[1],scale={X=.06,Y=.07},origin={X=3,Y=4}}
-                hooks.Draw(nil,args)
-                assert(args.scale.X==.06*row[2] and args.scale.Y==.07*row[3])
+                local args={sprite=row[1],scale=.06,origin={X=3,Y=4}}
+                hooks['Barotrauma.PhysicsBody.Draw'](nil,args)
+                assert(args.scale==.06*row[2])
                 assert(args.origin.X==3 and args.origin.Y==4)
             end
+            local item={Sprite=rack,body={BodyType=0},scale=.06}
+            local rerendered=false
+            item.Draw=function()
+                local inner={}
+                hooks['Barotrauma.Item.Draw'](item,inner)
+                assert(not inner.PreventExecution and item.scale==.06*7.99)
+                hooks['Barotrauma.Item.DrawDecorativeSprites'](item,{})
+                assert(item.scale==.06,'only the base sprite should be scaled')
+                rerendered=true
+            end
+            local request={}
+            hooks['Barotrauma.Item.Draw'](item,request)
+            assert(request.PreventExecution and rerendered and item.scale==.06)
+            item.Draw=function() error('draw failure') end
+            local ok=pcall(hooks['Barotrauma.Item.Draw'],item,{})
+            assert(not ok and item.scale==.06,'a failed draw leaked the temporary scale')
+
+            local unrelated={Sprite=vanilla,scale=.5}
+            local cabinet={Inventory={AllItems={item,unrelated}}}
+            local drawCabinet=hooks['Barotrauma.Items.Components.ItemContainer.DrawContainedItems']
+            cabinet.DrawContainedItems=function()
+                local inner={}
+                drawCabinet(cabinet,inner)
+                assert(not inner.PreventExecution and item.scale==.06*7.99 and unrelated.scale==.5)
+                hooks['Barotrauma.Item.DrawDecorativeSprites'](item,{})
+                assert(item.scale==.06)
+            end
+            request={}
+            drawCabinet(cabinet,request)
+            assert(request.PreventExecution and item.scale==.06 and unrelated.scale==.5)
         ''')
 
     def test_smaller_world_frames_preserve_native_sprite_bounds(self):
@@ -35,7 +67,7 @@ class AegisSpriteResolutionTests(LuaCase):
             'dropped-suit.png': ((160, 120), (1280, 960)),
             'rack-suit.png': ((111, 222), (887, 1774)),
             'rack-window-v2.png': ((80, 218), (640, 1744)),
-            'packed-suit.png': ((179, 73), (1428, 586)),
+            'packed-suit.png': ((714, 293), (1428, 586)),
         }
         seen = set()
         for filename in ('aegis_combat.xml', 'aegis_suit.xml', 'aegis_factions.xml'):
@@ -50,13 +82,14 @@ class AegisSpriteResolutionTests(LuaCase):
                         rect = tuple(map(int, sprite.get('sourcerect').split(',')))
                         self.assertEqual(rect, (0, 0, *expected_frame))
                         scale = tuple(map(float, sprite.get('size').split(',')))
+                        self.assertEqual(scale[0], scale[1])
                         for length, multiplier, original in zip(expected_frame, scale, expected_size):
                             self.assertAlmostEqual(length * multiplier, original, places=4)
         self.assertEqual(len(seen), 25)
 
-    def test_combat_icon_has_a_separate_texture_from_the_world_sprite(self):
+    def test_combat_icon_does_not_inherit_the_world_sprite_size_factor(self):
         mod = ROOT / 'System-Aegis'
         weapon = ET.parse(mod / 'aegis_combat.xml').find("Item[@identifier='aegiscombattool']")
-        icon = weapon.find('InventoryIcon').get('texture')
-        self.assertNotEqual(icon, weapon.find('Sprite').get('texture'))
-        self.assertTrue((mod / icon.removeprefix('%ModDir%/')).is_file())
+        icon = weapon.find('InventoryIcon')
+        self.assertEqual(icon.get('sourcerect'), '0,0,222,111')
+        self.assertIsNone(icon.get('size'))

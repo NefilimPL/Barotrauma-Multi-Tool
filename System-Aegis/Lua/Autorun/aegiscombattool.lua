@@ -15,7 +15,6 @@ local ok,err=pcall(function()
         require('AegisCombat.projectiles').install(G,_G)
     end
     if CLIENT then
-        require('AegisCombat.item_sprites').install(G,_G)
         require('AegisCombat.audio').install(G,_G)
         require('AegisCombat.visuals').install(G,_G,modPath)
         require('AegisCombat.shield_client').install(G,_G)
@@ -26,5 +25,9 @@ end)
 if not ok then
     G.dispose()
     error('[Aegis] Initialization failed; combat system disabled: '..tostring(err))
+end
+if CLIENT then
+    local ready,renderError=pcall(function() require('AegisCombat.item_sprites').install(G,_G) end)
+    if not ready then printerror('[Aegis] Item sprite scaling failed: '..tostring(renderError)) end
 end
 print('[Aegis] Combat multitool loaded (server authority: '..tostring(G.authoritative)..').')

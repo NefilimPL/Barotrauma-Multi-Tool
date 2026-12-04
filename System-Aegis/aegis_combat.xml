@@ -25,7 +25,7 @@
       <Item identifier="copper" />
       <Item identifier="plastic" />
     </Deconstruct>
-    <InventoryIcon texture="%ModDir%/Assets/AegisCombat/weapon-icon.png" sourcerect="0,0,222,111" origin="0.5,0.5" compress="false" />
+    <InventoryIcon texture="%ModDir%/Assets/AegisCombat/weapon.png" sourcerect="0,0,222,111" origin="0.5,0.5" compress="false" />
     <Sprite texture="%ModDir%/Assets/AegisCombat/weapon.png" sourcerect="0,0,222,111" size="7.990990991,7.990990991" origin="0.5,0.5" depth="0.55" compress="false" />
     <Body width="1700" height="640" density="8" />
     <Holdable slots="Any,RightHand+LeftHand" controlpose="true" holdpos="28,-8" aimpos="40,-7" handle1="-405,-115" handle2="280,-150" holdangle="-30" disablewhenrangedweaponequipped="false" msg="ItemMsgPickUpSelect" />
