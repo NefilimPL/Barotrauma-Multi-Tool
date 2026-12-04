@@ -1,6 +1,7 @@
 local U=require('AegisCombat.util')
 local Factions=require('AegisSuit.factions')
 local C=require('AegisCombat.config')
+local Vacuum=require('AegisVacuum.config')
 local M={}
 
 function M.install(G,E)
@@ -12,19 +13,39 @@ function M.install(G,E)
 
     E.LuaUserData.RegisterType('Barotrauma.ContainedItemSprite')
     local prefabs=E.ItemPrefab.Prefabs
-    local weapon=prefabs[C.identifier]
-    if weapon then remember(weapon.Sprite) end
-    for _,id in ipairs(Factions.suitIds) do
-        local suit=prefabs[id]
-        if suit then
-            remember(suit.Sprite)
-            U.each(suit.ContainedSprites,function(contained) remember(contained.Sprite) end)
-        end
+    local function rememberItem(id)
+        local prefab=prefabs[id]
+        if not prefab then return end
+        remember(prefab.Sprite)
+        U.each(prefab.ContainedSprites,function(contained) remember(contained.Sprite) end)
+    end
+    for _,id in ipairs({C.identifier,C.shieldModule,Vacuum.vacuum,Vacuum.pack,Vacuum.page}) do rememberItem(id) end
+    for _,ids in pairs(Factions.ids) do
+        for _,id in ipairs(ids) do rememberItem(id) end
     end
 
     local spriteBatch='Microsoft.Xna.Framework.Graphics.SpriteBatch'
     local nullableFloat='System.Nullable`1[System.Single]'
     local nullableColor='System.Nullable`1[[Microsoft.Xna.Framework.Color, XNATypes]]'
+    G.patch('place-item-preview','Barotrauma.ItemPrefab','DrawPlacing',function(prefab,p)
+        local sprite=prefab.Sprite
+        local factor=factors[sprite]
+        if not factor then return end
+        local grid=E.Submarine.MouseToWorldGrid(p['cam'],E.Submarine.MainSub)
+        local scale=prefab.Scale
+        local pos=E.Vector2(grid.X+sprite.size.X*scale/2,-grid.Y+sprite.size.Y*scale/2)
+        sprite.Draw(p['spriteBatch'],pos,prefab.SpriteColor,E.Single(0),E.Single(scale*factor))
+        p.PreventExecution=true
+    end,false,{spriteBatch,'Barotrauma.Camera'})
+
+    G.patch('move-item-preview','Barotrauma.ItemPrefab','DrawPlacing',function(prefab,p)
+        local factor=factors[prefab.Sprite]
+        if factor then p['scale']=E.Single(p['scale']*factor) end
+    end,false,{
+        spriteBatch,'Microsoft.Xna.Framework.Rectangle','System.Single','System.Single',
+        'Microsoft.Xna.Framework.Graphics.SpriteEffects',
+    })
+
     G.patch('body-sprite-scale','Barotrauma.PhysicsBody','Draw',function(_,p)
         local factor=factors[p['sprite']]
         if factor then p['scale']=E.Single(p['scale']*factor) end

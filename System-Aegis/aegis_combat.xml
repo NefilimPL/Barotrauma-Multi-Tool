@@ -63,7 +63,7 @@
       <SubContainer capacity="1" maxstacksize="1" containedstateindicatorstyle="battery">
         <Containable items="aegisshieldmodule" />
       </SubContainer>
-      <SlotIcon slotindex="1" texture="%ModDir%/Assets/AegisModules/shield-module.png" sourcerect="0,0,1254,1254" origin="0.5,0.5" />
+      <SlotIcon slotindex="1" texture="%ModDir%/Assets/AegisModules/shield-module.png" sourcerect="0,0,157,157" origin="0.5,0.5" />
     </ItemContainer>
     <Pump canbeselected="false" maxflow="0" powerconsumption="0" ison="false" />
     <Controller canbeselected="false" istoggle="true" state="false" output="" falseoutput="" hidehud="true" />

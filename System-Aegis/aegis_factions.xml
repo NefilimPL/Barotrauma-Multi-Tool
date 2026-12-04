@@ -113,7 +113,7 @@
       <Item identifier="titaniumaluminiumalloy" />
     </Deconstruct>
     <InventoryIcon texture="%ModDir%/Assets/Factions/descendens/servo-icon.png" sourcerect="0,0,256,172" origin="0.5,0.5" compress="true" />
-    <Sprite texture="%ModDir%/Assets/Factions/descendens/servo-module.png" sourcerect="0,0,1536,1024" origin="0.5,0.5" compress="true" />
+    <Sprite texture="%ModDir%/Assets/Factions/descendens/servo-module.png" sourcerect="0,0,192,128" size="8,8" origin="0.5,0.5" compress="true" />
     <Body width="850" height="800" density="10" />
     <Holdable slots="Any,RightHand" handle1="0,0" holdpos="0,0" msg="ItemMsgPickUpSelect" />
   </Item>
@@ -132,7 +132,7 @@
       <Item identifier="steel" />
     </Deconstruct>
     <InventoryIcon texture="%ModDir%/Assets/Factions/descendens/impeller-icon.png" sourcerect="0,0,256,256" origin="0.5,0.5" compress="true" />
-    <Sprite texture="%ModDir%/Assets/Factions/descendens/impeller-module.png" sourcerect="0,0,1254,1254" origin="0.5,0.5" compress="true" />
+    <Sprite texture="%ModDir%/Assets/Factions/descendens/impeller-module.png" sourcerect="0,0,157,157" size="7.987261146,7.987261146" origin="0.5,0.5" compress="true" />
     <Body width="850" height="800" density="10" />
     <Holdable slots="Any,RightHand" handle1="0,0" holdpos="0,0" msg="ItemMsgPickUpSelect" />
   </Item>
@@ -249,7 +249,7 @@
       <Item identifier="titaniumaluminiumalloy" />
     </Deconstruct>
     <InventoryIcon texture="%ModDir%/Assets/Factions/coalition/servo-icon.png" sourcerect="0,0,256,172" origin="0.5,0.5" compress="true" />
-    <Sprite texture="%ModDir%/Assets/Factions/coalition/servo-module.png" sourcerect="0,0,1536,1024" origin="0.5,0.5" compress="true" />
+    <Sprite texture="%ModDir%/Assets/Factions/coalition/servo-module.png" sourcerect="0,0,192,128" size="8,8" origin="0.5,0.5" compress="true" />
     <Body width="850" height="800" density="10" />
     <Holdable slots="Any,RightHand" handle1="0,0" holdpos="0,0" msg="ItemMsgPickUpSelect" />
   </Item>
@@ -268,7 +268,7 @@
       <Item identifier="steel" />
     </Deconstruct>
     <InventoryIcon texture="%ModDir%/Assets/Factions/coalition/impeller-icon.png" sourcerect="0,0,256,256" origin="0.5,0.5" compress="true" />
-    <Sprite texture="%ModDir%/Assets/Factions/coalition/impeller-module.png" sourcerect="0,0,1254,1254" origin="0.5,0.5" compress="true" />
+    <Sprite texture="%ModDir%/Assets/Factions/coalition/impeller-module.png" sourcerect="0,0,157,157" size="7.987261146,7.987261146" origin="0.5,0.5" compress="true" />
     <Body width="850" height="800" density="10" />
     <Holdable slots="Any,RightHand" handle1="0,0" holdpos="0,0" msg="ItemMsgPickUpSelect" />
   </Item>
@@ -385,7 +385,7 @@
       <Item identifier="titaniumaluminiumalloy" />
     </Deconstruct>
     <InventoryIcon texture="%ModDir%/Assets/Factions/separatists/servo-icon.png" sourcerect="0,0,256,172" origin="0.5,0.5" compress="true" />
-    <Sprite texture="%ModDir%/Assets/Factions/separatists/servo-module.png" sourcerect="0,0,1536,1024" origin="0.5,0.5" compress="true" />
+    <Sprite texture="%ModDir%/Assets/Factions/separatists/servo-module.png" sourcerect="0,0,192,128" size="8,8" origin="0.5,0.5" compress="true" />
     <Body width="850" height="800" density="10" />
     <Holdable slots="Any,RightHand" handle1="0,0" holdpos="0,0" msg="ItemMsgPickUpSelect" />
   </Item>
@@ -404,7 +404,7 @@
       <Item identifier="steel" />
     </Deconstruct>
     <InventoryIcon texture="%ModDir%/Assets/Factions/separatists/impeller-icon.png" sourcerect="0,0,256,256" origin="0.5,0.5" compress="true" />
-    <Sprite texture="%ModDir%/Assets/Factions/separatists/impeller-module.png" sourcerect="0,0,1254,1254" origin="0.5,0.5" compress="true" />
+    <Sprite texture="%ModDir%/Assets/Factions/separatists/impeller-module.png" sourcerect="0,0,157,157" size="7.987261146,7.987261146" origin="0.5,0.5" compress="true" />
     <Body width="850" height="800" density="10" />
     <Holdable slots="Any,RightHand" handle1="0,0" holdpos="0,0" msg="ItemMsgPickUpSelect" />
   </Item>
@@ -521,7 +521,7 @@
       <Item identifier="titaniumaluminiumalloy" />
     </Deconstruct>
     <InventoryIcon texture="%ModDir%/Assets/Factions/husk/servo-icon.png" sourcerect="0,0,256,172" origin="0.5,0.5" compress="true" />
-    <Sprite texture="%ModDir%/Assets/Factions/husk/servo-module.png" sourcerect="0,0,1536,1024" origin="0.5,0.5" compress="true" />
+    <Sprite texture="%ModDir%/Assets/Factions/husk/servo-module.png" sourcerect="0,0,192,128" size="8,8" origin="0.5,0.5" compress="true" />
     <Body width="850" height="800" density="10" />
     <Holdable slots="Any,RightHand" handle1="0,0" holdpos="0,0" msg="ItemMsgPickUpSelect" />
   </Item>
@@ -540,7 +540,7 @@
       <Item identifier="steel" />
     </Deconstruct>
     <InventoryIcon texture="%ModDir%/Assets/Factions/husk/impeller-icon.png" sourcerect="0,0,256,256" origin="0.5,0.5" compress="true" />
-    <Sprite texture="%ModDir%/Assets/Factions/husk/impeller-module.png" sourcerect="0,0,1254,1254" origin="0.5,0.5" compress="true" />
+    <Sprite texture="%ModDir%/Assets/Factions/husk/impeller-module.png" sourcerect="0,0,157,157" size="7.987261146,7.987261146" origin="0.5,0.5" compress="true" />
     <Body width="850" height="800" density="10" />
     <Holdable slots="Any,RightHand" handle1="0,0" holdpos="0,0" msg="ItemMsgPickUpSelect" />
   </Item>
@@ -657,7 +657,7 @@
       <Item identifier="titaniumaluminiumalloy" />
     </Deconstruct>
     <InventoryIcon texture="%ModDir%/Assets/Factions/clowns/servo-icon.png" sourcerect="0,0,256,172" origin="0.5,0.5" compress="true" />
-    <Sprite texture="%ModDir%/Assets/Factions/clowns/servo-module.png" sourcerect="0,0,1536,1024" origin="0.5,0.5" compress="true" />
+    <Sprite texture="%ModDir%/Assets/Factions/clowns/servo-module.png" sourcerect="0,0,192,128" size="8,8" origin="0.5,0.5" compress="true" />
     <Body width="850" height="800" density="10" />
     <Holdable slots="Any,RightHand" handle1="0,0" holdpos="0,0" msg="ItemMsgPickUpSelect" />
   </Item>
@@ -676,7 +676,7 @@
       <Item identifier="steel" />
     </Deconstruct>
     <InventoryIcon texture="%ModDir%/Assets/Factions/clowns/impeller-icon.png" sourcerect="0,0,256,256" origin="0.5,0.5" compress="true" />
-    <Sprite texture="%ModDir%/Assets/Factions/clowns/impeller-module.png" sourcerect="0,0,1254,1254" origin="0.5,0.5" compress="true" />
+    <Sprite texture="%ModDir%/Assets/Factions/clowns/impeller-module.png" sourcerect="0,0,157,157" size="7.987261146,7.987261146" origin="0.5,0.5" compress="true" />
     <Body width="850" height="800" density="10" />
     <Holdable slots="Any,RightHand" handle1="0,0" holdpos="0,0" msg="ItemMsgPickUpSelect" />
   </Item>

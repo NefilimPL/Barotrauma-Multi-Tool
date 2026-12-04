@@ -34,7 +34,10 @@ function M.install(G,E,root)
                     local mount={x=pos.X-facing*16*math.cos(angle),y=pos.Y+facing*16*math.sin(angle)-3}
                     -- Equipped packs use their native Wearable sprite, including without the nozzle.
                     if ctx.owner.Inventory.GetItemInLimbSlot(E.InvSlotType.Bag)~=ctx.pack then
-                        backpack.Draw(batch,screen(cam,mount),E.Color.White,backpack.Origin,angle,E.Vector2(.041*facing*cam.Zoom,.041*cam.Zoom))
+                        local rect=backpack.SourceRect
+                        local sx,sy=1199*.041/rect.Width,1312*.041/rect.Height
+                        backpack.Draw(batch,screen(cam,mount),E.Color.White,backpack.Origin,angle,
+                            E.Vector2(sx*facing*cam.Zoom,sy*cam.Zoom))
                     end
                     local rear=U.point(item.body.DrawPosition)
                     local origin=G.muzzle(item)
