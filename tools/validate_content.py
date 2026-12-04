@@ -26,6 +26,8 @@ def validate(game, mod=None):
                 assert asset.is_file(),(file,ref)
                 if attribute=='texture':
                     with Image.open(asset) as image:
+                        if node.get('compress','true').lower()=='true':
+                            assert image.width%4==0 and image.height%4==0,(file,ref,image.size)
                         if node.get('sourcerect'):
                             x,y,w,h=map(int,node.get('sourcerect').split(','))
                             assert x>=0 and y>=0 and x+w<=image.width and y+h<=image.height,(file,ref)

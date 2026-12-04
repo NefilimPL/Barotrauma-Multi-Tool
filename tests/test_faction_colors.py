@@ -145,7 +145,10 @@ class FactionRenderingTests(unittest.TestCase):
             package.loaded['AegisSuit.ui']={install=function(g) g.disposeSuitUI=function() end end}
             local function sprite(path,origin)
                 local s={path=path,Origin=origin,SourceRect={Width=512,Height=512}}
-                s.Draw=function() draws[#draws+1]=path;renderRects[#renderRects+1]={path=path,rect=s.SourceRect} end
+                s.Draw=function(_,_,_,origin,_,scale)
+                    draws[#draws+1]=path
+                    renderRects[#renderRects+1]={path=path,rect=s.SourceRect,origin=origin,scale=scale}
+                end
                 s.Remove=function() s.removed=true end
                 sprites[#sprites+1]=s;return s
             end
@@ -202,6 +205,12 @@ class FactionRenderingTests(unittest.TestCase):
                     found=found+1;local r=F.frame('clowns',names[found])
                     assert(record.rect.X==r[1] and record.rect.Y==r[2])
                     assert(record.rect.Width==r[3] and record.rect.Height==r[4])
+                    if names[found]=='lowerLink' then
+                        assert(record.origin.X==9.75 and record.origin.Y==10.25)
+                    elseif names[found]=='emitter' then
+                        assert(record.origin.X*record.scale.X==18.5*.32)
+                        assert(record.origin.Y*record.scale.Y==27*.32)
+                    end
                 end
             end
             assert(found==3)
@@ -273,6 +282,9 @@ class FactionFrameTests(unittest.TestCase):
         names = {'Head': 'helmetClosed', 'Torso': 'torso', 'Waist': 'waist',
                  'Arm': 'upperArm', 'Forearm': 'forearm', 'Hand': 'hand',
                  'Thigh': 'thigh', 'Leg': 'calf', 'Foot': 'boot'}
+        original_sizes = {'Head': (146, 124, .57), 'Torso': (128, 124, .98), 'Waist': (138, 83, .60),
+                          'Arm': (100, 122, .58), 'Forearm': (84, 123, .66), 'Hand': (90, 99, .52),
+                          'Thigh': (96, 124, .74), 'Leg': (94, 125, .78), 'Foot': (144, 98, .50)}
         for path in (MOD / 'aegis_suit.xml', MOD / 'aegis_factions.xml'):
             for item in ET.parse(path).getroot().findall('Item'):
                 item_id = item.get('identifier')
@@ -286,11 +298,17 @@ class FactionFrameTests(unittest.TestCase):
                     name = names[limb]
                     expected = [self.factions.frame(key, name)[i] for i in range(1, 5)]
                     self.assertEqual(list(map(int, node.get('sourcerect').split(','))), expected, (key, limb))
+                    width, height, scale = original_sizes[limb]
+                    self.assertEqual(expected[2:], [width // 2, (height + 1) // 2], (key, limb))
+                    draw_scale = float(node.get('scale'))
+                    self.assertAlmostEqual(expected[2] * draw_scale, width * scale)
+                    for dimension, original, origin in zip(expected[2:], (width, height), node.get('origin').split(',')):
+                        self.assertAlmostEqual(dimension * draw_scale * float(origin), original * scale / 2, places=5)
 
     def test_faction_helmets_use_a_closer_fit(self):
         for filename in ('aegis_suit.xml', 'aegis_factions.xml'):
             for helmet in ET.parse(MOD / filename).findall("Item/Wearable/sprite[@name='Aegis Head']"):
-                self.assertLessEqual(float(helmet.get('scale')), .67)
+                self.assertLessEqual(float(helmet.get('scale')) / 2, .67)
                 self.assertEqual(helmet.get('origin'), '0.5,0.5')
 
     def test_profile_boots_follow_the_native_foot_angle(self):

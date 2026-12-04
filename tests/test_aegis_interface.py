@@ -17,8 +17,9 @@ class PresentationContentTests(unittest.TestCase):
                 window = suit.find("ContainedSprite[@allowedcontainertags='divingsuitcontainerwindow']")
                 x, y, width, height = map(int, window.get('sourcerect').split(','))
                 scale = float(suit.get('scale'))
-                self.assertAlmostEqual(width * scale, 38.5, delta=1)
-                self.assertAlmostEqual(height * scale, 104.5, delta=1)
+                size_x, size_y = map(float, window.get('size', '1,1').split(','))
+                self.assertAlmostEqual(width * size_x * scale, 38.5, delta=1)
+                self.assertAlmostEqual(height * size_y * scale, 104.5, delta=1)
                 path = MOD / window.get('texture').removeprefix('%ModDir%/')
                 with Image.open(path) as image:
                     alpha = image.getchannel('A').crop((x, y, x + width, y + height))
@@ -39,7 +40,7 @@ class PresentationContentTests(unittest.TestCase):
                     self.assertEqual(plate.get('canbehiddenbyotherwearables'), 'false')
                 path = MOD / plates[0].get('texture').removeprefix('%ModDir%/')
                 with Image.open(path) as atlas:
-                    self.assertEqual(atlas.size, (768, 512))
+                    self.assertEqual(atlas.size, (384, 256))
 
     def test_public_package_has_no_variant_qualifier(self):
         self.assertEqual(ET.parse(MOD / 'filelist.xml').getroot().get('name'), 'System Aegis')

@@ -8,6 +8,9 @@ function M.install(G,E,root)
     E.LuaUserData.RegisterType('Microsoft.Xna.Framework.Graphics.BlendState')
     local blend=E.LuaUserData.CreateStatic('Microsoft.Xna.Framework.Graphics.BlendState')
     local backpack=E.Sprite(root..'/Assets/AegisVacuum/backpack.png',E.Vector2(.5,.5))
+    local packFrame=E.ItemPrefab.Prefabs[C.pack].Sprite.SourceRect
+    backpack.SourceRect=packFrame
+    backpack.Origin=E.Vector2(packFrame.Width/2,packFrame.Height/2)
     local stream
     local effects={}
     function G.onTransfer(id,point) effects[#effects+1]={id=id,x=point.x,y=point.y,age=0} end

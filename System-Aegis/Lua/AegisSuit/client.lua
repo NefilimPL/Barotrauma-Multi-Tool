@@ -68,7 +68,7 @@ function M.install(G,E,root)
     for key,pins in pairs(Factions.servoUpperPins) do
         upperPins[key]=linkPins(table.unpack(pins))
     end
-    local lowerPins=linkPins(19.5,20.5,143,20.5)
+    local lowerPins=linkPins(9.75,10.25,71.5,10.25)
     local function backDepth(owner)
         local anim=owner.AnimController
         local depth=0
@@ -230,7 +230,7 @@ function M.install(G,E,root)
             link(batch,cam,atlas,'lower',pose.elbow,pose.tip,lowerPins,depth+7*step)
             if s.mode=='combat' then drawPulseHead(batch,cam,pose,depth+6*step)
             else sprite(batch,cam,atlas,target and target.kind=='grab' and 'orange' or 'blue',
-                pose.tip,-pose.angle,.32,E.Vector2(18.5,27),depth+6*step) end
+                pose.tip,-pose.angle,.64,E.Vector2(9.25,13.5),depth+6*step) end
             local short=not target or (target.kind~='repair' and target.kind~='weld') or
                 (target.point.x-pose.muzzle.x)^2+(target.point.y-pose.muzzle.y)^2<=(C.repairBeam+C.contactSlack+2)^2
             local beam=target and target.kind~='combat' and s.active and short and target.point
