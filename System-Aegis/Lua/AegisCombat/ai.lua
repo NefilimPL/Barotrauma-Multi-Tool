@@ -43,6 +43,10 @@ function A.task(character,item)
 end
 
 function A.install(G,E)
+    -- LuaCs exposes the protected setter separately for each concrete objective type.
+    local resupplyDescriptor=E.LuaUserData.RegisterType('Barotrauma.AIObjectiveContainItem')
+    E.LuaUserData.MakePropertyAccessible(resupplyDescriptor,'IsCompleted')
+
     local function candidate(character,item)
         local best,score=nil,math.huge
         U.each(U.powerSources(E),function(source)

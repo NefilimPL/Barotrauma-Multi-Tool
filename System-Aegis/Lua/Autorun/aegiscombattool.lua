@@ -15,6 +15,7 @@ local ok,err=pcall(function()
         require('AegisCombat.projectiles').install(G,_G)
     end
     if CLIENT then
+        require('AegisCombat.item_sprites').install(G,_G)
         require('AegisCombat.audio').install(G,_G)
         require('AegisCombat.visuals').install(G,_G,modPath)
         require('AegisCombat.shield_client').install(G,_G)

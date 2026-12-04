@@ -103,6 +103,45 @@ class CombatAdapterTests(LuaCase):
         ''')
         self.assertEqual(self.lua.eval('AI.task(operator,gun)'), 'idle')
 
+    def test_stale_resupply_completes_only_the_containment_subtask(self):
+        self.lua.execute('''
+            local access={}
+            local E={LuaUserData={
+                RegisterType=function(name) return name end,
+                MakePropertyAccessible=function(name,property)
+                    access[name]=access[name] or {};access[name][property]=true
+                end}}
+            G.patch=function() end
+            AI.install(G,E)
+            insert(0,20,false)
+
+            for _,reason in ipairs({'order changed','deadline exceeded'}) do
+                local previousOrder={IsCompleted=false,Abandon=false}
+                local manager={CurrentObjective=reason=='order changed' and {} or previousOrder}
+                local bot={IsBot=true,AIController={ObjectiveManager=manager}}
+                local childProperties={IsCompleted=false,Abandon=false}
+                local child=setmetatable({}, {
+                    __index=childProperties,
+                    __newindex=function(_,key,value)
+                        local descriptor=access['Barotrauma.AIObjectiveContainItem']
+                        assert(descriptor and descriptor[key], 'userdata member '..key..' cannot be assigned to')
+                        childProperties[key]=value
+                    end})
+                local state=G.state(gun)
+                state.resupply=child
+                state.resupplyParent=previousOrder
+                state.resupplyRoot=previousOrder
+                state.resupplyDeadline=5
+                G.now=reason=='deadline exceeded' and 6 or 0
+
+                AI.update(state,{bot=true,owner=bot})
+                assert(child.IsCompleted and not child.Abandon, reason)
+                assert(not previousOrder.IsCompleted and not previousOrder.Abandon, reason)
+                assert(not state.resupply and not state.resupplyRoot and not state.resupplyParent
+                    and not state.resupplyDeadline, reason)
+            end
+        ''')
+
     def test_unknown_task_is_idle(self):
         self.lua.execute("operator={IsBot=true,AIController={ObjectiveManager={CurrentObjective={Identifier={Value='unknown'}}}}}")
         self.assertEqual(self.lua.eval('AI.task(operator,gun)'), 'idle')
@@ -214,7 +253,8 @@ class LeakReachTests(LuaCase):
                     return function(component,character) assert(component==tool);return reach(character) end
                 end})
                 local E={AIObjectiveFixLeak=legacy,Identifier={Empty={}},
-                    LuaUserData={HasMember=function(o,key) return o[key]~=nil end},
+                    LuaUserData={HasMember=function(o,key) return o[key]~=nil end,
+                        RegisterType=function(name) return name end,MakePropertyAccessible=function() end},
                     AIObjectiveGoTo=function() return {kind='move'} end,
                     AIObjectiveOperateItem=function(component)
                         assert(component==tool);return {kind='weld'}
