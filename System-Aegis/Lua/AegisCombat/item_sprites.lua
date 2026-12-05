@@ -6,6 +6,7 @@ local M={}
 
 function M.install(G,E)
     local factors={}
+    local identifiers={}
     local function remember(sprite)
         local factor=sprite and sprite.RelativeSize
         if factor and factor.X~=1 then factors[sprite]=factor.X end
@@ -16,6 +17,7 @@ function M.install(G,E)
     local function rememberItem(id)
         local prefab=prefabs[id]
         if not prefab then return end
+        identifiers[id]=true
         remember(prefab.Sprite)
         U.each(prefab.ContainedSprites,function(contained) remember(contained.Sprite) end)
     end
@@ -23,10 +25,10 @@ function M.install(G,E)
     for _,ids in pairs(Factions.ids) do
         for _,id in ipairs(ids) do rememberItem(id) end
     end
+    local group='aegis.scaledSprites'
+    E.Util.RegisterItemGroup(group,function(item) return identifiers[item.Prefab.Identifier.Value]==true end)
 
     local spriteBatch='Microsoft.Xna.Framework.Graphics.SpriteBatch'
-    local nullableFloat='System.Nullable`1[System.Single]'
-    local nullableColor='System.Nullable`1[[Microsoft.Xna.Framework.Color, XNATypes]]'
     G.patch('place-item-preview','Barotrauma.ItemPrefab','DrawPlacing',function(prefab,p)
         local sprite=prefab.Sprite
         local factor=factors[sprite]
@@ -46,75 +48,40 @@ function M.install(G,E)
         'Microsoft.Xna.Framework.Graphics.SpriteEffects',
     })
 
-    G.patch('body-sprite-scale','Barotrauma.PhysicsBody','Draw',function(_,p)
-        local factor=factors[p['sprite']]
-        if factor then p['scale']=E.Single(p['scale']*factor) end
-    end,false,{
-        spriteBatch,'Barotrauma.Sprite','Microsoft.Xna.Framework.Color',nullableFloat,
-        'System.Single','System.Boolean','System.Boolean','System.Nullable`1[[Microsoft.Xna.Framework.Vector2, XNATypes]]',
-    })
-
-    -- Shelved or attached items can use Item.Draw without passing through PhysicsBody.Draw.
-    -- Use the backing field during the base draw only, avoiding Scale's physics and layout setter.
+    -- Both passes draw world, held and contained items. Temporarily scale only
+    -- the indexed sprites and leave native physics, bounds and saves alone.
     E.LuaUserData.MakeFieldAccessible(E.LuaUserData.RegisterType('Barotrauma.Item'),'scale')
-    local static=E.LuaUserData.CreateEnumTable('FarseerPhysics.BodyType').Static
-    local drawing,originalScales={},{}
-    local function enlarge(item,factor)
-        local scale=item.scale
-        originalScales[item]=scale
-        item.scale=E.Single(scale*factor)
+    local originals={}
+    local function restore()
+        for item,scale in pairs(originals) do
+            item.scale=E.Single(scale)
+            originals[item]=nil
+        end
     end
-    local function restore(item)
-        local scale=originalScales[item]
-        if not scale then return end
-        item.scale=E.Single(scale)
-        originalScales[item]=nil
-    end
-    G.patch('restore-item-sprite-scale','Barotrauma.Item','DrawDecorativeSprites',restore)
-
-    local function draw(item,p,hasBlur)
-        if drawing[item] then return end
-        local factor=factors[item.Sprite]
-        if not factor or originalScales[item] or (item.body and item.body.BodyType~=static) then return end
-        drawing[item]=true
-        local ok,err=pcall(function()
-            enlarge(item,factor)
-            local batch,editing,back=p['spriteBatch'],p['editing'],p['back']
-            local color,depth=p['overrideColor'],p['overrideDepth']
-            if hasBlur then item.Draw(batch,editing,back,color,depth,p['highlightBlurDistance'])
-            else item.Draw(batch,editing,back,color,depth) end
-        end)
-        restore(item)
-        drawing[item]=nil
-        p.PreventExecution=true
-        if not ok then error(err,0) end
-    end
-    local drawTypes={spriteBatch,'System.Boolean','System.Boolean',nullableColor,nullableFloat}
-    if not pcall(G.patch,'static-item-sprite-scale','Barotrauma.Item','Draw',draw,false,drawTypes) then
-        drawTypes[6]=nullableFloat
-        G.patch('static-item-sprite-scale','Barotrauma.Item','Draw',function(item,p) draw(item,p,true) end,false,drawTypes)
-    end
-
-    G.patch('contained-item-sprite-scale','Barotrauma.Items.Components.ItemContainer','DrawContainedItems',function(container,p)
-        if drawing[container] then return end
-        local changed={}
-        local ok,err=pcall(function()
-            U.each(container.Inventory.AllItems,function(item)
+    G.restoreItemDrawScales=restore
+    local installed=false
+    local function scaleForDraw()
+        if not installed then return end
+        restore()
+        local items=E.Util.GetItemGroup(group)
+        for i=#items,1,-1 do
+            local item=items[i]
+            if item.Removed then table.remove(items,i)
+            else
                 local factor=factors[item.Sprite]
-                if factor and not originalScales[item] then
-                    changed[#changed+1]=item
-                    enlarge(item,factor)
+                if factor and not originals[item] then
+                    local scale=item.scale
+                    originals[item]=scale
+                    item.scale=E.Single(scale*factor)
                 end
-            end)
-            if #changed==0 then return end
-            drawing[container]=true
-            container.DrawContainedItems(p['spriteBatch'],p['itemDepth'],p['overrideColor'])
-        end)
-        for _,item in ipairs(changed) do restore(item) end
-        drawing[container]=nil
-        if #changed>0 then p.PreventExecution=true end
-        if not ok then error(err,0) end
-    end)
+            end
+        end
+    end
+    for _,method in ipairs({'DrawBack','DrawFront'}) do
+        G.patch('scale-items-'..method,'Barotrauma.Submarine',method,scaleForDraw)
+        G.patch('restore-items-'..method,'Barotrauma.Submarine',method,restore,true)
+    end
+    installed=true
 end
 
 return M

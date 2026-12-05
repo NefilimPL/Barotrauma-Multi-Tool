@@ -166,7 +166,7 @@ function M.install(G,E)
             text('tank')..': '..tankStatus..' | '..text('compressor_module')..': '..compressorStatus..'\n'..
             text('servo_module')..': '..text(arm and 'installed' or 'missing')..' | '..text('impeller_module')..': '..
             text(s.swimming and 'impeller_active' or G.hasImpeller(item) and 'installed' or 'missing')
-        local sonar,powered=G.syncSonar(item,s)
+        local sonar,powered=G.readSonar(item,s)
         local bounds=gui.Canvas.Rect
         local layout=M.layout(powered,sonarOpen,bounds.Width,bounds.Height)
         sonarPanel.Visible=layout.visible

@@ -12,6 +12,26 @@ end
 function U.itemId(item)
     return item and item.Prefab and tostring(item.Prefab.Identifier.Value):lower() or ''
 end
+function U.patch(E,patches,id,class,method,fn,phase,types)
+    local patch={id,class,method,phase,types}
+    patch.callback=fn
+    local function run(...)
+        if patch.callback then return patch.callback(...) end
+    end
+    if types then E.Hook.Patch(id,class,method,types,run,phase)
+    else E.Hook.Patch(id,class,method,run,phase) end
+    patches[#patches+1]=patch
+end
+function U.clearPatches(E,patches)
+    for i=#patches,1,-1 do
+        local patch=patches[i]
+        -- Some LuaCs builds leave a native callback registered after RemovePatch.
+        patch.callback=nil
+        if patch[5] then pcall(E.Hook.RemovePatch,patch[1],patch[2],patch[3],patch[5],patch[4])
+        else pcall(E.Hook.RemovePatch,patch[1],patch[2],patch[3],patch[4]) end
+        patches[i]=nil
+    end
+end
 function U.powerSources(E)
     local api=E.Util
     -- Share the source index across the equipment autorun module instances.

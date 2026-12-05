@@ -138,7 +138,6 @@ function M.install(G,E,root)
         s.drawOpen=open
     end
     function G.updateClient(dt)
-        G.updateSuitUI(dt)
         local holding={}
         for item,s in pairs(G.states) do
             local owner=s.owner or G.owner(item)
@@ -152,7 +151,7 @@ function M.install(G,E,root)
             else
                 helmet(owner,item,s.open==true)
                 if G.interpolateTool then G.interpolateTool(s,dt,owner) end
-                G.syncSonar(item,s)
+                if not G.authoritative then G.syncSonar(item,s) end
                 local entry=channels[item] or {};channels[item]=entry;entry.state=s
                 local active=s.active and s.target and s.target.kind
                 if not G.authoritative and active=='grab' then
@@ -191,6 +190,7 @@ function M.install(G,E,root)
         for item,entry in pairs(channels) do if not G.states[item] then
             stop(entry.beam);stop(entry.motor);G.removeLights(entry.state);channels[item]=nil
         end end
+        G.updateSuitUI(dt)
     end
     local function draw(batch,cam,owner)
         if not next(G.states) then return end

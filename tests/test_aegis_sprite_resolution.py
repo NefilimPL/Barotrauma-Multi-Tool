@@ -18,7 +18,7 @@ class AegisSpriteResolutionTests(LuaCase):
                 LuaUserData={RegisterType=function() end,MakeFieldAccessible=function() end,
                 CreateEnumTable=function() return {Static=0} end},Single=function(value) return value end,
                 Vector2=function(x,y) return {X=x,Y=y} end,
-                Submarine={MouseToWorldGrid=function(cam,sub)
+                Util={RegisterItemGroup=function() end},Submarine={MouseToWorldGrid=function(cam,sub)
                     assert(cam=='cam' and sub==nil);return {X=128,Y=96}
                 end}}
             local G={patch=function(_,class,method,handler,_,types)
@@ -38,7 +38,7 @@ class AegisSpriteResolutionTests(LuaCase):
             assert(dragged.scale==.96)
         ''')
 
-    def test_only_the_world_and_contained_sprites_get_draw_scaling(self):
+    def test_only_indexed_items_get_draw_scaling_for_each_submarine_pass(self):
         self.lua.execute('''
             local world={RelativeSize={X=8,Y=8}}
             local rack={RelativeSize={X=7.99,Y=7.99}}
@@ -46,52 +46,42 @@ class AegisSpriteResolutionTests(LuaCase):
             local tool={RelativeSize={X=7.991,Y=7.991}}
             local vanilla={RelativeSize={X=8,Y=8}}
             local hooks={}
+            local item={Sprite=world,Prefab={Identifier={Value='aegisservosuit'}},scale=.06}
+            local held={Sprite=tool,Prefab={Identifier={Value='aegiscombattool'}},scale=.055}
+            local unrelated={Sprite=vanilla,Prefab={Identifier={Value='wrench'}},scale=.5}
+            local removed={Sprite=world,Prefab=item.Prefab,scale=.06,Removed=true}
+            local group={}
             local E={ItemPrefab={Prefabs={aegisservosuit={Sprite=world,InventoryIcon=icon,
                 ContainedSprites={{Sprite=rack}}},aegiscombattool={Sprite=tool}}},
                 LuaUserData={RegisterType=function() end,MakeFieldAccessible=function() end,
-                CreateEnumTable=function() return {Static=0,Dynamic=1} end},Single=function(value) return value end}
-            local G={patch=function(_,class,method,handler)
-                assert(class:match('^Barotrauma%.'),'sandbox rejected '..class)
-                hooks[class..'.'..method]=handler
+                CreateEnumTable=function() return {Static=0,Dynamic=1} end},Single=function(value) return value end,
+                Util={RegisterItemGroup=function(_,matches)
+                    for _,candidate in ipairs({item,held,unrelated,removed}) do
+                        if matches(candidate) then group[#group+1]=candidate end
+                    end
+                end,GetItemGroup=function() return group end}}
+            local G={patch=function(_,class,method,handler,after)
+                assert(class=='Barotrauma.Submarine' or class=='Barotrauma.ItemPrefab',class)
+                hooks[method..(after and '.after' or '.before')]=handler
             end}
             require('AegisCombat.item_sprites').install(G,E)
-            local expected={{world,8},{rack,7.99},{tool,7.991},{icon,1},{vanilla,1}}
-            for _,row in ipairs(expected) do
-                local args={sprite=row[1],scale=.06,origin={X=3,Y=4}}
-                hooks['Barotrauma.PhysicsBody.Draw'](nil,args)
-                assert(args.scale==.06*row[2])
-                assert(args.origin.X==3 and args.origin.Y==4)
-            end
-            local item={Sprite=rack,body={BodyType=0},scale=.06}
-            local rerendered=false
-            item.Draw=function()
-                local inner={}
-                hooks['Barotrauma.Item.Draw'](item,inner)
-                assert(not inner.PreventExecution and item.scale==.06*7.99)
-                hooks['Barotrauma.Item.DrawDecorativeSprites'](item,{})
-                assert(item.scale==.06,'only the base sprite should be scaled')
-                rerendered=true
-            end
-            local request={}
-            hooks['Barotrauma.Item.Draw'](item,request)
-            assert(request.PreventExecution and rerendered and item.scale==.06)
-            item.Draw=function() error('draw failure') end
-            local ok=pcall(hooks['Barotrauma.Item.Draw'],item,{})
-            assert(not ok and item.scale==.06,'a failed draw leaked the temporary scale')
-
-            local unrelated={Sprite=vanilla,scale=.5}
-            local cabinet={Inventory={AllItems={item,unrelated}}}
-            local drawCabinet=hooks['Barotrauma.Items.Components.ItemContainer.DrawContainedItems']
-            cabinet.DrawContainedItems=function()
-                local inner={}
-                drawCabinet(cabinet,inner)
-                assert(not inner.PreventExecution and item.scale==.06*7.99 and unrelated.scale==.5)
-                hooks['Barotrauma.Item.DrawDecorativeSprites'](item,{})
-                assert(item.scale==.06)
-            end
-            request={}
-            drawCabinet(cabinet,request)
-            assert(request.PreventExecution and item.scale==.06 and unrelated.scale==.5)
+            hooks['DrawBack.before']()
+            assert(item.scale==.06*8 and held.scale==.055*7.991)
+            assert(unrelated.scale==.5 and removed.scale==.06)
+            hooks['DrawBack.after']()
+            assert(item.scale==.06 and held.scale==.055)
+            item.Sprite=rack
+            hooks['DrawFront.before']()
+            assert(item.scale==.06*7.99)
+            G.restoreItemDrawScales()
+            hooks['DrawFront.before']()
+            assert(item.scale==.06*7.99,'an interrupted draw compounded the scale')
+            hooks['DrawFront.after']()
+            assert(item.scale==.06 and held.scale==.055)
+            item.Sprite=icon
+            hooks['DrawBack.before']()
+            assert(item.scale==.06)
+            hooks['DrawBack.after']()
         ''')
 
     def test_smaller_world_frames_preserve_native_sprite_bounds(self):

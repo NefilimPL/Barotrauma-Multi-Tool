@@ -338,10 +338,8 @@ function M.new(E)
         return true
     end
     function G.patch(name,class,method,fn,after,types)
-        local id='aegis.suit.'..name
         local phase=after and E.Hook.HookMethodType.After or E.Hook.HookMethodType.Before
-        if types then E.Hook.Patch(id,class,method,types,fn,phase) else E.Hook.Patch(id,class,method,fn,phase) end
-        G.patches[#G.patches+1]={id,class,method,phase,types}
+        U.patch(E,G.patches,'aegis.suit.'..name,class,method,fn,phase,types)
     end
     function G.setMode(item,mode,owner)
         if G.equipped(owner)~=item or owner.IsUnconscious then return false end
@@ -525,12 +523,11 @@ function M.new(E)
     end
     function G.dispose()
         if not G.alive then return end
-        G.alive=false;G.clear()
+        G.alive=false
+        U.clearPatches(E,G.patches)
+        G.clear()
         E.Hook.Remove('think','aegis.suit.update');E.Hook.Remove('roundEnd','aegis.suit.reset')
         E.Hook.Remove('stop','aegis.suit.dispose')
-        for _,p in ipairs(G.patches) do
-            if p[5] then E.Hook.RemovePatch(p[1],p[2],p[3],p[5],p[4]) else E.Hook.RemovePatch(p[1],p[2],p[3],p[4]) end
-        end
         if G.disposeClient then G.disposeClient() end
     end
     function G.install()

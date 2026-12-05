@@ -49,7 +49,7 @@
     </Wearable>
     <Holdable slots="RightHand+LeftHand" controlpose="true" holdpos="0,-50" handle1="-10,-20" handle2="10,-20" holdangle="45" msg="ItemMsgPickUpUse" canbeselected="false" canbepicked="true" pickkey="Use" />
     <AiTarget sightrange="1500" />
-    <LightComponent canbeselected="false" isactive="false" ison="false" range="650" powerconsumption="0" directional="true" castshadows="true">
+    <LightComponent canbeselected="false" isactive="false" ison="false" range="550" powerconsumption="0" directional="true" castshadows="true">
       <LightTexture texture="Content/Lights/lightcone.png" origin="0.025,0.5" size="1.0,0.80" />
     </LightComponent>
     <ItemContainer capacity="1" slotsperrow="3" maxstacksize="1" hideitems="true" keepopenwhenequipped="false" containedstateindicatorstyle="battery">
@@ -185,7 +185,7 @@
     </Wearable>
     <Holdable slots="RightHand+LeftHand" controlpose="true" holdpos="0,-50" handle1="-10,-20" handle2="10,-20" holdangle="45" msg="ItemMsgPickUpUse" canbeselected="false" canbepicked="true" pickkey="Use" />
     <AiTarget sightrange="1500" />
-    <LightComponent canbeselected="false" isactive="false" ison="false" range="650" powerconsumption="0" directional="true" castshadows="true">
+    <LightComponent canbeselected="false" isactive="false" ison="false" range="550" powerconsumption="0" directional="true" castshadows="true">
       <LightTexture texture="Content/Lights/lightcone.png" origin="0.025,0.5" size="1.0,0.80" />
     </LightComponent>
     <ItemContainer capacity="1" slotsperrow="3" maxstacksize="1" hideitems="true" keepopenwhenequipped="false" containedstateindicatorstyle="battery">
@@ -321,7 +321,7 @@
     </Wearable>
     <Holdable slots="RightHand+LeftHand" controlpose="true" holdpos="0,-50" handle1="-10,-20" handle2="10,-20" holdangle="45" msg="ItemMsgPickUpUse" canbeselected="false" canbepicked="true" pickkey="Use" />
     <AiTarget sightrange="1500" />
-    <LightComponent canbeselected="false" isactive="false" ison="false" range="650" powerconsumption="0" directional="true" castshadows="true">
+    <LightComponent canbeselected="false" isactive="false" ison="false" range="550" powerconsumption="0" directional="true" castshadows="true">
       <LightTexture texture="Content/Lights/lightcone.png" origin="0.025,0.5" size="1.0,0.80" />
     </LightComponent>
     <ItemContainer capacity="1" slotsperrow="3" maxstacksize="1" hideitems="true" keepopenwhenequipped="false" containedstateindicatorstyle="battery">
@@ -457,7 +457,7 @@
     </Wearable>
     <Holdable slots="RightHand+LeftHand" controlpose="true" holdpos="0,-50" handle1="-10,-20" handle2="10,-20" holdangle="45" msg="ItemMsgPickUpUse" canbeselected="false" canbepicked="true" pickkey="Use" />
     <AiTarget sightrange="1500" />
-    <LightComponent canbeselected="false" isactive="false" ison="false" range="650" powerconsumption="0" directional="true" castshadows="true">
+    <LightComponent canbeselected="false" isactive="false" ison="false" range="550" powerconsumption="0" directional="true" castshadows="true">
       <LightTexture texture="Content/Lights/lightcone.png" origin="0.025,0.5" size="1.0,0.80" />
     </LightComponent>
     <ItemContainer capacity="1" slotsperrow="3" maxstacksize="1" hideitems="true" keepopenwhenequipped="false" containedstateindicatorstyle="battery">
@@ -593,7 +593,7 @@
     </Wearable>
     <Holdable slots="RightHand+LeftHand" controlpose="true" holdpos="0,-50" handle1="-10,-20" handle2="10,-20" holdangle="45" msg="ItemMsgPickUpUse" canbeselected="false" canbepicked="true" pickkey="Use" />
     <AiTarget sightrange="1500" />
-    <LightComponent canbeselected="false" isactive="false" ison="false" range="650" powerconsumption="0" directional="true" castshadows="true">
+    <LightComponent canbeselected="false" isactive="false" ison="false" range="550" powerconsumption="0" directional="true" castshadows="true">
       <LightTexture texture="Content/Lights/lightcone.png" origin="0.025,0.5" size="1.0,0.80" />
     </LightComponent>
     <ItemContainer capacity="1" slotsperrow="3" maxstacksize="1" hideitems="true" keepopenwhenequipped="false" containedstateindicatorstyle="battery">

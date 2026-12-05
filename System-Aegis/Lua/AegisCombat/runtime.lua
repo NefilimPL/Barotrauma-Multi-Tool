@@ -82,6 +82,7 @@ function M.install(G,E)
     end
     local scanAt=0
     function G.update(dt)
+        if G.restoreItemDrawScales then G.restoreItemDrawScales() end
         G.now=G.now+dt;G.frame=G.frame+1
         if G.now>=scanAt then
             scanAt=G.now+.5

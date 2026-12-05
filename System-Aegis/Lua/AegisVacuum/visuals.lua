@@ -1,6 +1,7 @@
 local C=require('AegisVacuum.config')
 local Core=require('AegisVacuum.core')
 local U=require('AegisCombat.util')
+local RenderBatch=require('AegisCombat.render_batch')
 local M={}
 function M.install(G,E,root)
     local gui=type(E.GUI)=='table' and E.GUI.GUI or E.GUI
@@ -97,14 +98,11 @@ function M.install(G,E,root)
         end
     end
     G.draw=draw
-    function G.clearEffects() effects={} end
+    function G.clearEffects() effects={};RenderBatch.reset(G) end
     G.patch('draw','Barotrauma.GameScreen','DrawMap',function(screenObj,p)
-        if G.visualError or (not next(G.states) and #effects==0) then return end
-        local batch=p['spriteBatch']
-        batch.Begin(sort.Deferred,blend.NonPremultiplied)
-        local ok,err=pcall(draw,batch,screenObj.Cam)
-        batch.End()
-        if not ok then G.visualError=tostring(err);E.printerror('[Aegis Vacuum] Render: '..tostring(err)) end
+        if not next(G.states) and #effects==0 then return end
+        RenderBatch.draw(G,E,p['spriteBatch'],sort.Deferred,blend.NonPremultiplied,
+            draw,screenObj.Cam,'[Aegis Vacuum] Render: ')
     end,true)
     function G.disposeVisuals() backpack.Remove();if stream then stream.Remove() end;effects={} end
 end

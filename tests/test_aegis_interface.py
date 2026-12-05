@@ -78,6 +78,8 @@ class PresentationContentTests(unittest.TestCase):
             if index < 2:
                 self.assertLessEqual(height / width, .5)
             else:
+                self.assertEqual(float(light.get('range')), 550)
+                self.assertEqual(light.get('castshadows'), 'true')
                 self.assertGreaterEqual(height / width, .75)
 
     def test_suit_slots_start_collapsed_in_each_variant(self):
@@ -321,11 +323,11 @@ class SuitConeLightTests(LuaCase):
             require('AegisSuit.lights').install(G,E)
             G.updateLights(s,false)
             assert(s.lights.helmet.template==template and s.lights.helmet.Range>0)
-            assert(s.lights.helmet.Enabled and s.lights.helmet.Rotation==math.pi/4)
+            assert(s.lights.helmet.Enabled and s.lights.helmet.Range==550 and s.lights.helmet.Rotation==math.pi/4)
             assert(s.lights.helmet.Position.X>100 and s.lights.helmet.Position.X<111)
             assert(s.lights.helmet.Position.Y>200 and s.lights.helmet.Position.Y<212)
             facing=-1;G.updateLights(s,false);assert(s.lights.helmet.Rotation==math.pi/4-math.pi)
-            power=0;G.updateLights(s,false);assert(s.lights.helmet.Range==650 and not s.lights.helmet.Enabled)
+            power=0;G.updateLights(s,false);assert(s.lights.helmet.Range==550 and not s.lights.helmet.Enabled)
             assert(s.lights.tool.Range>0 and not s.lights.tool.Enabled)
             G.removeLights(s);assert(removed==2 and s.lights==nil)
         """)

@@ -15,6 +15,30 @@ class AegisSonarTests(LuaCase):
             require('AegisSuit.sonar').install(G,E)
         """)
 
+    def test_ui_read_and_unchanged_ticks_do_not_write_sonar_properties(self):
+        self.lua.execute("""
+            local values={Name='Sonar',CurrentMode=1,IsActive=false,Voltage=0,UseMineralScanner=false}
+            local writes=0
+            sonar=setmetatable({}, {__index=values,__newindex=function(_,key,value)
+                values[key]=value;writes=writes+1
+            end})
+            suit.Components={sonar}
+            G.updateSonar(owner,suit,state,.25)
+            assert(writes==0)
+            assert(G.toggleSonar(owner,suit))
+            assert(writes>0)
+            G.sonarStatus={Text='Sonar HUD'}
+            writes=0
+            for _=1,10 do
+                G.updateSonar(owner,suit,state,.25)
+                local component,powered=G.readSonar(suit,state)
+                assert(component==sonar and powered)
+            end
+            assert(writes==0 and debits==10)
+            power=.0001;G.updateSonar(owner,suit,state,.25)
+            assert(not state.sonarPowered and not sonar.IsActive and sonar.Voltage==0)
+        """)
+
     def test_sonar_toggle_and_power_are_independent_of_arm_mode(self):
         self.lua.execute("""
             assert(G.toggleSonar(owner,suit));assert(state.sonar and state.mode=='repair')
