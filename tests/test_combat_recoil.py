@@ -48,7 +48,7 @@ class CombatRecoilTests(LuaCase):
             G.onEffect=function() effects=(effects or 0)+1 end
             function packet(kind,id)
                 return {ReadByte=function() return kind end,ReadUInt16=function() return id end,
-                    ReadSingle=function() return 0 end}
+                    ReadSingle=function() return 0 end,ReadBoolean=function() return false end}
             end
             receive(packet(2,7))
             assert(kicks==1,'received shot did not recoil locally')
@@ -71,6 +71,24 @@ class CombatRecoilTests(LuaCase):
             assert(kicks==1 and effects==1,'singleplayer recoil duplicated by shot effect')
             assert(lastImpulse.X==-20 and lastImpulse.Y==0)
             assert(#G.rings==1,'recoil changed projectile creation')
+        ''')
+
+    def test_downward_shot_keeps_full_muzzle_speed_relative_to_falling_submarine(self):
+        self.lua.execute('''
+            local Core=require('AegisCombat.core')
+            env.Game.IsSingleplayer=true
+            env.ConvertUnits={ToDisplayUnits=function(v) return {X=v.X*100,Y=v.Y*100} end}
+            require('AegisCombat.network').install(G,env)
+            require('AegisCombat.projectiles').install(G,env)
+            G.muzzle=function() return {x=0,y=0} end
+            G.cast=function() end
+            gun.body.TransformedRotation=-math.pi/2
+            gun.Submarine={Velocity={X=3,Y=-26}}
+            G.fire({item=gun},{owner={}})
+            local ring=G.rings[1]
+            Core.advanceRing(ring,.1,function() end)
+            assert(math.abs(ring.x-30)<.001,'projectile lost the submarine horizontal motion')
+            assert(ring.y+260<=-500,'projectile failed to move down relative to the falling submarine')
         ''')
 
     def test_held_pose_recoils_and_recovers_without_changing_prefab(self):

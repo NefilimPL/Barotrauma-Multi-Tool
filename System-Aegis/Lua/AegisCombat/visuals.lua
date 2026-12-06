@@ -40,6 +40,9 @@ function M.install(G,E,root)
     local function predictWall(a,b,ring)
         return G.cast(a,b,ring.radius,nil,true)
     end
+    local function freshRings(remote,seconds)
+        return G.now-(remote.ringsReceived or remote.received or -100)<seconds
+    end
     local electricity,particleManager
     local function emitNativeArc(point,endpoint)
         local dx,dy=endpoint.x-point.x,endpoint.y-point.y
@@ -80,7 +83,7 @@ function M.install(G,E,root)
         if #effects>256 then table.remove(effects,1) end
     end
     function G.updateVisuals(dt)
-        if not G.authoritative and G.now-(G.remote.received or -100)<.3 then
+        if not G.authoritative and freshRings(G.remote,.3) then
             for _,ring in ipairs(G.remote.rings) do
                 Core.advanceRing(ring,dt,predictWall)
             end
@@ -350,7 +353,10 @@ function M.install(G,E,root)
                     shields[#shields+1]=shieldVisual(s,state.item,source and source.condition or 0)
                 end
             end
-        elseif G.now-(G.remote.received or -100)<.5 then rings=G.remote.rings;shields=G.remote.shields end
+        else
+            if freshRings(G.remote,.5) then rings=G.remote.rings end
+            if G.now-(G.remote.received or -100)<.5 then shields=G.remote.shields end
+        end
         for _,s in ipairs(shields) do
             local item=not G.authoritative and s.id and E.Entity and E.Entity.FindEntityByID(s.id)
             if not s.charges or s.charges>0 then drawShield(batch,cam,item and shieldVisual(s,item) or s) end
@@ -407,8 +413,8 @@ function M.install(G,E,root)
             return false
         end
         local remote=G.remote
-        return remote and G.now-(remote.received or -100)<.5
-            and (#remote.shields>0 or #remote.rings>0)
+        return remote and ((#remote.rings>0 and freshRings(remote,.5)) or
+            (#remote.shields>0 and G.now-(remote.received or -100)<.5))
     end
     G.patch('draw','Barotrauma.GameScreen','DrawMap',function(screen,p)
         if not hasVisuals() then return end

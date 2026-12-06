@@ -11,13 +11,17 @@ function M.install(G,E)
         -- Never materialize an energy ring on the far side of a closed wall.
         local obstruction=G.cast(U.point(s.item.WorldPosition),muzzle,0,ctx.owner,true)
         if obstruction then muzzle={x=obstruction.x-direction.x*.5,y=obstruction.y-direction.y*.5} end
-        local ring=Core.ring(muzzle,direction,s.item.Quality)
+        local sub=s.item.Submarine
+        -- Projectile coordinates are world-space display units. The moving
+        -- submarine contributes its simulation velocity at the instant of fire.
+        local carrierVelocity=sub and U.point(E.ConvertUnits.ToDisplayUnits(sub.Velocity))
+        local ring=Core.ring(muzzle,direction,s.item.Quality,carrierVelocity)
         G.nextRingID=(G.nextRingID%65534)+1
         ring.id=G.nextRingID;ring.owner=ctx.owner;ring.weapon=s.item
         ring.autonomous=ctx.bot or false
         G.rings[#G.rings+1]=ring
         G.recoil(s.item)
-        G.event('shot',s,muzzle)
+        G.event('shot',s,muzzle,ring)
     end
     function G.cancelRings(item)
         for _,ring in ipairs(G.rings) do if ring.weapon==item then ring.alive=false end end
@@ -60,7 +64,8 @@ function M.install(G,E)
     local function resolveHit(hit,r)
         if hit.kind=='character' then
             local impulse=C.hitImpulse*r.damageMultiplier
-            G.damage(hit.target,hit,r.owner,C.burnDamage*r.damageMultiplier,C.bluntDamage*r.damageMultiplier,0,
+            G.damage(hit.target,hit,r.owner,C.burnDamage*r.damageMultiplier,C.bluntDamage*r.damageMultiplier,
+                C.hitStun*r.damageMultiplier,
                 {x=r.dx*impulse,y=r.dy*impulse})
             G.event('hit',G.state(r.weapon),hit)
             G.tryArc(r,hit)
