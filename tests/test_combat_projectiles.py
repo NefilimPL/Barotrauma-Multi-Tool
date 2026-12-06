@@ -5,7 +5,7 @@ class ProjectileRegressionTests(LuaCase):
     def test_autonomous_ring_ignores_player_preference_but_player_ring_does_not(self):
         self.lua.execute('''
             local Core=require('AegisCombat.core')
-            local G={flags=function() return {damage=false} end,cast=function() end,findShield=function() end}
+            local G={damageEnabled=function() return false end,cast=function() end,findShield=function() end}
             require('AegisCombat.projectiles').install(G,{})
             local botRing=Core.ring({x=0,y=0},{x=1,y=0},0)
             local playerRing=Core.ring({x=0,y=0},{x=1,y=0},0)
@@ -20,7 +20,7 @@ class ProjectileRegressionTests(LuaCase):
             local C=require('AegisCombat.core')
             local owner,target={},{}
             local gun={WorldPosition={X=0,Y=0}}
-            local G={flags=function() return {damage=true} end,state=function() return {} end,
+            local G={damageEnabled=function() return true end,state=function() return {} end,
                 findShield=function() return nil end,event=function() end,
                 cast=function(a,b,r,who,walls,allCharacters)
                     assert(who==owner and not walls)

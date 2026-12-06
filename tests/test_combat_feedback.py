@@ -77,7 +77,7 @@ class CombatFeedbackTests(LuaCase):
         self.lua.execute('''
             local Core=require('AegisCombat.core')
             local gun={};local target={}
-            local G={flags=function() return {damage=true} end,state=function() return {} end,
+            local G={damageEnabled=function() return true end,state=function() return {} end,
                 findShield=function() return nil end,
                 cast=function() return {t=.5,x=5,y=0,kind=kind,target=target,nx=-1,ny=0} end,
                 event=function(event) lastEvent=event end,

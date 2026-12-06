@@ -101,3 +101,23 @@ class PassageCollisionTests(LuaCase):
             assert(hit and hit.x==5,'clipped a closer fixture later in traversal')
             assert(visited==3,'native traversal still visits walls behind the nearest hit: '..visited)
         ''')
+
+    def test_swept_cast_reuses_callback_across_rails_and_submarine_spaces(self):
+        self.lua.execute('''
+            local sub={Position=env.Vector2(1000,2000)}
+            env.Submarine.Loaded={sub}
+            local wall=fixture(2,30)
+            wall.Body.UserData.Submarine=sub
+            local callbacks,rays={},0
+            env.Game.World.RayCast=function(callback,a,b)
+                callbacks[callback]=true;rays=rays+1
+                assert(b.X-a.X==100)
+                if a.X==-1000 and a.Y==-1995 then
+                    callback(wall,env.Vector2(-970,-1995),env.Vector2(-1,0),.3)
+                end
+            end
+            local hit=G.cast({x=0,y=0},{x=100,y=0},10,nil,true)
+            assert(hit and hit.x==30 and hit.y==0 and rays==10,'swept submarine collision moved')
+            local count=0;for _ in pairs(callbacks) do count=count+1 end
+            assert(count==1,'one sweep allocated '..count..' Lua raycast callbacks')
+        ''')

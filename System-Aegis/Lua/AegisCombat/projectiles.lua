@@ -9,7 +9,7 @@ function M.install(G,E)
         local direction=G.direction(s.item)
         local muzzle=G.muzzle(s.item)
         -- Never materialize an energy ring on the far side of a closed wall.
-        local obstruction=G.cast({x=s.item.WorldPosition.X,y=s.item.WorldPosition.Y},muzzle,0,ctx.owner,true)
+        local obstruction=G.cast(U.point(s.item.WorldPosition),muzzle,0,ctx.owner,true)
         if obstruction then muzzle={x=obstruction.x-direction.x*.5,y=obstruction.y-direction.y*.5} end
         local ring=Core.ring(muzzle,direction,s.item.Quality)
         G.nextRingID=(G.nextRingID%65534)+1
@@ -49,35 +49,37 @@ function M.install(G,E)
             origin=endpoint;strength=strength*C.arcRetention
         end
     end
+    local function castRing(a,b,r)
+        -- Native Character.AddDamage enforces the match's friendly-fire
+        -- setting. Allied limbs still participate in the raycast.
+        local hit=G.cast(a,b,r.radius,r.owner,false,true)
+        local shield=G.findShield(a,b,r.owner,r.weapon)
+        if shield and (not hit or shield.t<hit.t) then return shield end
+        return hit
+    end
+    local function resolveHit(hit,r)
+        if hit.kind=='character' then
+            local impulse=C.hitImpulse*r.damageMultiplier
+            G.damage(hit.target,hit,r.owner,C.burnDamage*r.damageMultiplier,C.bluntDamage*r.damageMultiplier,0,
+                {x=r.dx*impulse,y=r.dy*impulse})
+            G.event('hit',G.state(r.weapon),hit)
+            G.tryArc(r,hit)
+        elseif hit.kind=='shield' then
+            local blocked=G.blockShield(hit.state,Core.bulletCost(30*r.damageMultiplier),hit)
+            -- Insufficient shield energy lets this ring continue from the contact.
+            if not blocked then
+                r.alive=true;r.x=r.x+r.dx*.05;r.y=r.y+r.dy*.05
+            end
+        elseif hit.kind=='wall' then
+            G.event(r.alive and 'bounce' or 'wallhit',G.state(r.weapon),hit)
+            G.tryArc(r,hit)
+        end
+    end
     function G.updateRings(dt)
         for i=#G.rings,1,-1 do
             local ring=G.rings[i]
-            if ring.weapon.Removed or (not ring.autonomous and not G.flags(ring.weapon).damage) then ring.alive=false end
-            Core.advanceRing(ring,dt,function(a,b,r)
-                -- Native Character.AddDamage enforces the match's friendly-fire
-                -- setting. Do not make allied crew immune at the ray-cast layer.
-                local hit=G.cast(a,b,r.radius,r.owner,false,true)
-                local shield=G.findShield(a,b,r.owner,ring.weapon)
-                if shield and (not hit or shield.t<hit.t) then return shield end
-                return hit
-            end,function(hit,r)
-                if hit.kind=='character' then
-                    local impulse=C.hitImpulse*r.damageMultiplier
-                    G.damage(hit.target,hit,r.owner,C.burnDamage*r.damageMultiplier,C.bluntDamage*r.damageMultiplier,0,
-                        {x=r.dx*impulse,y=r.dy*impulse})
-                    G.event('hit',G.state(r.weapon),hit)
-                    G.tryArc(r,hit)
-                elseif hit.kind=='shield' then
-                    local blocked=G.blockShield(hit.state,Core.bulletCost(30*r.damageMultiplier),hit)
-                    -- Insufficient shield energy lets this ring continue from the contact.
-                    if not blocked then
-                        r.alive=true;r.x=r.x+r.dx*.05;r.y=r.y+r.dy*.05
-                    end
-                elseif hit.kind=='wall' then
-                    G.event(r.alive and 'bounce' or 'wallhit',G.state(r.weapon),hit)
-                    G.tryArc(r,hit)
-                end
-            end)
+            if ring.weapon.Removed or (not ring.autonomous and not G.damageEnabled(ring.weapon)) then ring.alive=false end
+            Core.advanceRing(ring,dt,castRing,resolveHit)
             if not ring.alive then table.remove(G.rings,i) end
         end
     end

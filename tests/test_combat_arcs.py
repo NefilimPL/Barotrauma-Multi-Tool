@@ -10,7 +10,7 @@ class ImpactArcTests(LuaCase):
             hidden=actor(10,10);dead=actor(8,0);dead.IsDead=true
             removed=actor(9,0);removed.Removed=true
             gun={};events={};shocks={}
-            G={flags=function() return {damage=true} end,state=function() return {item=gun} end,
+            G={damageEnabled=function() return true end,state=function() return {item=gun} end,
                 event=function(kind,_,point,endpoint) events[#events+1]={kind,point,endpoint} end,
                 shock=function(target,point,attacker,burn,stun)
                     shocks[#shocks+1]={target=target,owner=attacker,burn=burn,stun=stun}

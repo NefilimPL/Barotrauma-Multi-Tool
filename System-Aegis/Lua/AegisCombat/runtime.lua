@@ -21,12 +21,20 @@ function M.install(G,E)
     local function activate(item)
         local state=G.state(item)
         if state.runtimeReady then return end
-        state.runtimeReady=true
-        state.lamp=U.component(item,'LightComponent',2)
-        state.permission=U.component(item,'LightComponent')
+        state.tools={}
         U.each(item.Components,function(c)
-            if c.Name:lower()=='repairtool' then c.UsableIn=both;c.CharacterUsable=true end
+            local name=c.Name:lower()
+            if name=='repairtool' then
+                state.tools[#state.tools+1]=c
+                c.UsableIn=both;c.CharacterUsable=true
+            elseif name=='lightcomponent' then
+                if not state.permission then state.permission=c
+                elseif not state.lamp then state.lamp=c end
+            elseif name=='pump' then state.cutter=c
+            elseif name=='controller' then state.extinguisher=c
+            elseif name=='rangedweapon' then state.ranged=c end
         end)
+        state.runtimeReady=true
     end
     G.patch('ranged-use','Barotrauma.Items.Components.RangedWeapon','Use',function(component,p)
         if not G.isWeapon(component.Item) then return end
@@ -96,16 +104,18 @@ function M.install(G,E)
             else
                 if not s.runtimeReady then activate(item) end
                 local owner=G.owner(item)
-                local inv=owner and owner.Inventory
-                local held=inv and not owner.Removed and not owner.IsDead and not owner.IsUnconscious
-                    and inv.GetItemInLimbSlot(E.InvSlotType.RightHand)==item
+                local available=owner and not owner.Removed and not owner.IsDead and not owner.IsUnconscious
+                local inv=available and owner.Inventory
+                local held=inv and inv.GetItemInLimbSlot(E.InvSlotType.RightHand)==item
                     and inv.GetItemInLimbSlot(E.InvSlotType.LeftHand)==item
                 local ctx
-                if held then ctx=G.context(item)
+                if held then ctx=G.context(item,owner,true)
                 else
-                    ctx={owner=owner,valid=false,aim=false,bot=owner and owner.IsBot or false,
-                        damage=s.permission and s.permission.IsOn or false}
-                    if ctx.bot and not owner.IsDead and not owner.IsUnconscious then ctx.damage=AI.combatAllowed(owner,item) end
+                    local bot=owner and owner.IsBot or false
+                    local damage
+                    if bot and available then damage=AI.combatAllowed(owner,item)
+                    else damage=G.damageEnabled(item) end
+                    ctx={owner=owner,valid=false,aim=false,bot=bot,damage=damage}
                 end
                 G.transition(s,ctx,true)
                 if not ctx.valid or not ctx.aim or s.lastUseFrame<G.frame-2 then s.chargeStarted=nil end
@@ -113,6 +123,7 @@ function M.install(G,E)
                 local lit=ctx.valid and ctx.aim and G.powered(item,0)
                 if G.authoritative and lit then lit=G.spend(item,0,C.lightCost*dt) end
                 if light then
+                    s.lampLit=lit
                     if light.IsOn~=lit then light.IsOn=lit end
                     if light.IsActive~=lit then light.IsActive=lit end
                 end
