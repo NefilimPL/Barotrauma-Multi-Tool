@@ -7,7 +7,11 @@ class AegisAcquisitionPerformanceTests(LuaCase):
         self.lua.execute("""
             owner={WorldPosition={X=0,Y=0},AimRefPosition={X=0,Y=0},CursorWorldPosition={X=100,Y=0},
                 AnimController={InWater=false},IsKeyDown=function() return false end}
-            suit={};local source={Condition=100,MaxCondition=100,HasTag=function(t) return t=='mobilebattery' end}
+            local source={Condition=100,MaxCondition=100,HasTag=function(t) return t=='mobilebattery' end}
+            local servo={Condition=100,Prefab={Identifier={Value='aegisservomodule'}}}
+            suit={Components={{Name='ItemContainer',Inventory={GetItemAt=function(slot)
+                if slot==2 then return servo end
+            end}}}}
             E={SERVER=true,Game={RoundStarted=true},InputType={Aim=1,Use=2},
                 Util={GetItemsById=function() return {} end}}
             G=require('AegisSuit.game').new(E)
@@ -16,6 +20,7 @@ class AegisAcquisitionPerformanceTests(LuaCase):
             G.owner=function() return owner end;G.equipped=function() return suit end
             G.source=function() return source end;G.mount=function() return {x=0,y=0},0,1 end
             G.visible=function() return true end;G.visibleFromTool=function() return true end
+            nativeGather=G.gather;nativePerform=G.perform
             G.ally=function() return false end;G.perform=function() return true end
             scans=0
             device={ID=1,Condition=10,MaxCondition=100,WorldPosition={X=60,Y=0}}
@@ -56,7 +61,7 @@ class AegisAcquisitionPerformanceTests(LuaCase):
             G.update(1/60)
             assert(not state.target and not state.active,'ineligible device remained pinned')
             device={ID=2,Condition=10,MaxCondition=100,WorldPosition={X=80,Y=0}}
-            for i=1,20 do G.update(1/60) end
+            for i=1,40 do G.update(1/60) end
             assert(state.target and state.target.entity==device,'eligible alternative was not reacquired')
         """)
 
@@ -80,13 +85,100 @@ class AegisAcquisitionPerformanceTests(LuaCase):
             assert(scans>=8,'active repair stopped bot threat detection')
         """)
 
-    def test_invalid_target_releases_and_next_tick_can_reacquire(self):
+    def test_repair_search_is_throttled_independently_of_threats(self):
+        self.lua.execute("""
+            G.gather=nativeGather;owner.IsBot=true
+            local deviceScans,wallScans=0,0
+            E.Util.GetItemGroup=function() deviceScans=deviceScans+1;return {device} end
+            E.Structure={WallList={setmetatable({}, {__index=function(_,key)
+                if key=='Removed' then wallScans=wallScans+1;return true end
+            end})}}
+            local threats={}
+            E.Character={CharacterList=threats}
+            G.update(.01)
+            assert(deviceScans==1 and wallScans==1 and state.target.entity==device)
+            G.update(.21)
+            assert(deviceScans==1 and wallScans==1,'the bot checked new repair targets before the next repair scan')
+            assert(state.target.entity==device,'the bot lost its device between searches')
+            local hostile={ID=2,WorldPosition={X=80,Y=0}}
+            threats[1]=hostile
+            G.update(.21)
+            assert(deviceScans==1 and wallScans==1 and state.target.entity==hostile)
+            G.update(.21)
+            assert(deviceScans==2 and wallScans==2,'the bot did not refresh walls and devices together')
+        """)
+
+    def test_bot_welds_selected_section_between_full_wall_scans(self):
+        self.lua.execute("""
+            G.gather=nativeGather;owner.IsBot=true
+            E.Util.GetItemGroup=function() return {} end
+            E.Character={CharacterList={}}
+            local otherSectionChecks,welds=0,0
+            local wall={ID=6,HasBody=true,Prefab={},SectionCount=2,Rect={Width=96,Height=12},
+                WorldPosition={X=50,Y=0},SectionPosition=function() return {X=50,Y=0} end,
+                GetSection=function() return {} end}
+            wall.SectionDamage=function(section)
+                if section==1 then otherSectionChecks=otherSectionChecks+1;return 0 end
+                return .02
+            end
+            E.Structure={WallList={wall}}
+            G.perform=function(_,_,target)
+                assert(target.entity==wall and target.section==0)
+                welds=welds+1;return true
+            end
+            G.update(.01)
+            assert(state.target and state.target.entity==wall and otherSectionChecks==1)
+            G.update(.21);G.update(.21)
+            assert(welds==2 and state.active,'welding paused between full scans')
+            assert(otherSectionChecks==1,'the other section was scanned during the same repair interval')
+            G.update(.21)
+            assert(welds==3 and otherSectionChecks==2,'the full wall scan did not resume')
+        """)
+
+    def test_device_repair_starts_at_twenty_percent_damage_and_continues_to_full(self):
+        self.lua.execute("""
+            G.gather=nativeGather;G.perform=nativePerform
+            G.patch=function() end
+            E.LuaUserData={RegisterType=function() end,MakeMethodAccessible=function() end,
+                MakeFieldAccessible=function() end,CreateEnumTable=function() return {Repair=1} end}
+            require('AegisSuit.repair').install(G,E)
+            local repairs=0
+            local repairable={Name='Repairable',Item=device}
+            repairable.StartRepairing=function(fixer) repairable.CurrentFixer=fixer;return true end
+            repairable.StopRepairing=function() repairable.CurrentFixer=nil end
+            repairable.Update=function()
+                repairs=repairs+1;device.Condition=math.min(125,device.Condition+10)
+                if device.Condition==125 then repairable.StopRepairing() end
+            end
+            device.Components={repairable}
+            device.MaxCondition=125;device.Condition=101
+            E.Util.GetItemGroup=function() return {device} end
+            E.Structure={WallList={}}
+            G.update(.01)
+            assert(not state.target,'device with less than 20% damage was selected')
+            assert(not G.repairDevice(owner,suit,{entity=device},.1) and repairs==0)
+            device.Condition=100
+            G.update(.61)
+            assert(state.target and state.target.entity==device,'device with exactly 20% damage was skipped')
+            G.update(.11)
+            assert(state.active and device.Condition==110,'the servo did not start repairing at the threshold')
+            G.update(.11);G.update(.11);G.update(.01)
+            assert(repairs==3 and device.Condition==125,'the servo stopped before the native repair finished')
+            assert(not state.target and not state.repairing,'completed device remained selected')
+            device.Condition=95;device.ConditionPercentageRelativeToDefaultMaxCondition=95
+            G.update(.61)
+            assert(not state.target,'a temporary overrepair bonus raised the repair threshold')
+        """)
+
+    def test_removed_target_releases_and_next_repair_scan_can_reacquire(self):
         self.lua.execute("""
             G.update(1/60);assert(state.target)
             local first=device;first.Removed=true
             device={ID=2,Condition=10,MaxCondition=100,WorldPosition={X=80,Y=0}}
-            for i=1,20 do G.update(1/60) end
-            assert(state.target and state.target.entity==device and state.active)
+            G.update(1/60);assert(not state.target,'removed target stayed selected')
+            G.update(.61)
+            assert(state.target and state.target.entity==device,'the next search missed the replacement')
+            G.update(.11);assert(state.active,'the servo did not engage the replacement')
         """)
 
     def test_acquisition_input_is_immediate_even_if_previous_scan_is_not_due(self):

@@ -52,6 +52,12 @@ function M.expireGrab(s,now)
     return false
 end
 function M.repairRange() return C.reach+C.toolOffset+C.repairBeam end
+function M.canStartDeviceRepair(item)
+    local maxCondition=item.MaxCondition
+    if not maxCondition or maxCondition<=0 then return false end
+    local condition=item.ConditionPercentageRelativeToDefaultMaxCondition or item.Condition/maxCondition*100
+    return condition<=100-C.minDeviceDamage
+end
 function M.holdOffset(owner,point)
     local dx,dy=point.x-owner.x,point.y-owner.y
     local distance=math.sqrt(dx*dx+dy*dy)
