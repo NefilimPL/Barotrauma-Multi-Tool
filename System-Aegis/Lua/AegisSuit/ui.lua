@@ -120,7 +120,43 @@ function M.install(G,E)
         view.RectTransform.Resize(E.Vector2(1,1))
         G.sonarView=view
     end
-    local panelMode=nil
+    local armUI,readout,sonarUI={},{},{}
+    local slotsLabel,slotsLanguage
+    local function updateArm(item,s,language)
+        local mode,arm,sonar=s.mode,G.hasArm(item),s.sonar==true
+        if armUI.mode~=mode and not hud then panel.RectTransform.Resize(E.Vector2(.20,.24)) end
+        if armUI.mode~=mode or armUI.arm~=arm or armUI.sonar~=sonar or armUI.hud~=hud or armUI.language~=language then
+            local function state(on) return tostring(E.TextManager.Get('aegishud.'..(on and 'on' or 'off'))) end
+            for _,name in ipairs({'repair','combat','grab'}) do
+                local b=buttons[name]
+                b.Selected=mode==name;b.Enabled=arm
+                if hud then b.Text=text(name=='repair' and 'repair_short' or name)..' ['..state(mode==name)..']' end
+            end
+            buttons.off.Enabled=arm
+            buttons.off.Selected=mode~='off'
+            buttons.off.Text=hud and (text('arm_tab')..': '..state(mode~='off')) or text(mode=='off' and 'off' or 'on')
+            buttons.sonar.Selected=sonar
+            if hud then buttons.sonar.Text=text('sonar')..' ['..state(sonar)..']' end
+            armUI.mode,armUI.arm,armUI.sonar,armUI.hud,armUI.language=mode,arm,sonar,hud,language
+        end
+        local ammo,profile=G.ammo(item)
+        local shots=Ammo.status(ammo,profile)
+        local power=math.floor(s.charge or G.energy(item))
+        local tank=G.tank(item)
+        local oxygen=tank and math.floor(tank.Condition/tank.MaxCondition*100)
+        local compressor=not not G.module(item,'compressor')
+        local impeller=s.swimming and 'impeller_active' or G.hasImpeller(item) and 'installed' or 'missing'
+        if readout.power~=power or readout.shots~=shots or readout.oxygen~=oxygen or
+            readout.compressor~=compressor or readout.arm~=arm or readout.impeller~=impeller or readout.language~=language then
+            status.Text=text('power')..': '..power..'%  |  '..text('ammo')..': '..shots..'\n'..
+                text('tank')..': '..(oxygen and ('%d%%'):format(oxygen) or text('missing'))..
+                ' | '..text('compressor_module')..': '..text(compressor and 'installed' or 'missing')..'\n'..
+                text('servo_module')..': '..text(arm and 'installed' or 'missing')..' | '..
+                text('impeller_module')..': '..text(impeller)
+            readout.power,readout.shots,readout.oxygen,readout.compressor=power,shots,oxygen,compressor
+            readout.arm,readout.impeller,readout.language=arm,impeller,language
+        end
+    end
     function G.updateSuitUI(dt)
         -- Autorun order is not guaranteed, and the shared HUD can be hot-reloaded.
         if E.AegisHUD and hud~=E.AegisHUD then
@@ -134,59 +170,50 @@ function M.install(G,E)
         panel.Visible=item~=nil and panelOpen and (not hud or hud.open)
         G.panelHideButton.Visible=not hud
         if not panel.Visible or (slots and slots.Item~=item) then closeSlots() end
-        G.slotsButton.Selected=slots~=nil
-        G.slotsButton.Text=text(slots and 'slots_hide' or 'slots_show')
         rightTab.Visible=not hud and item~=nil and not panelOpen
-        sonarPanel.Visible=false;leftTab.Visible=false
-        if not item then detach();return end
+        if not item then sonarPanel.Visible=false;detach();return end
+        local language=E.TextManager.LanguageVersion
+        local slotsOpen=slots~=nil
+        if slotsLabel~=slotsOpen or slotsLanguage~=language then
+            G.slotsButton.Selected=slotsOpen
+            G.slotsButton.Text=text(slotsOpen and 'slots_hide' or 'slots_show')
+            slotsLabel,slotsLanguage=slotsOpen,language
+        end
         local s=G.state(item)
-        if panelMode~=s.mode then
-            if not hud then panel.RectTransform.Resize(E.Vector2(.20,.24)) end
-            panelMode=s.mode
-        end
-        local arm=G.hasArm(item)
-        for _,mode in ipairs({'repair','combat','grab'}) do buttons[mode].Selected=s.mode==mode;buttons[mode].Enabled=arm end
-        buttons.off.Enabled=arm
-        buttons.off.Selected=s.mode~='off'
-        buttons.off.Text=text(s.mode=='off' and 'off' or 'on');buttons.sonar.Selected=s.sonar==true
-        if hud then
-            local function state(on) return tostring(E.TextManager.Get('aegishud.'..(on and 'on' or 'off'))) end
-            for _,mode in ipairs({'repair','combat','grab'}) do
-                buttons[mode].Text=text(mode=='repair' and 'repair_short' or mode)..' ['..state(s.mode==mode)..']'
-            end
-            buttons.off.Text=text('arm_tab')..': '..state(s.mode~='off')
-            buttons.sonar.Text=text('sonar')..' ['..state(s.sonar==true)..']'
-        end
-        local ammo,profile=G.ammo(item)
-        local tank=G.tank(item)
-        local tankStatus=tank and ('%d%%'):format(math.floor(tank.Condition/tank.MaxCondition*100)) or text('missing')
-        local compressorStatus=text(G.module(item,'compressor') and 'installed' or 'missing')
-        status.Text=text('power')..': '..math.floor(s.charge or G.energy(item))..'%  |  '..
-            text('ammo')..': '..Ammo.status(ammo,profile)..'\n'..
-            text('tank')..': '..tankStatus..' | '..text('compressor_module')..': '..compressorStatus..'\n'..
-            text('servo_module')..': '..text(arm and 'installed' or 'missing')..' | '..text('impeller_module')..': '..
-            text(s.swimming and 'impeller_active' or G.hasImpeller(item) and 'installed' or 'missing')
+        updateArm(item,s,language)
         local sonar,powered=G.readSonar(item,s)
         local bounds=gui.Canvas.Rect
-        local layout=M.layout(powered,sonarOpen,bounds.Width,bounds.Height)
-        sonarPanel.Visible=layout.visible
-        sonarPanel.RectTransform.Resize(E.Vector2(layout.width/bounds.Width,layout.height/bounds.Height))
-        sonarPanel.Color=sonarOpen and panelColor or E.Color.Transparent
-        sonarBody.RectTransform.RelativeOffset=sonarOpen and E.Vector2(.025,.36) or E.Vector2.Zero
-        sonarBody.RectTransform.Resize(sonarOpen and E.Vector2(.95,.62) or E.Vector2.One)
+        local width,height=bounds.Width,bounds.Height
+        if sonarUI.width~=width or sonarUI.height~=height or sonarUI.open~=sonarOpen then
+            local layout=M.layout(powered,sonarOpen,width,height)
+            sonarPanel.RectTransform.Resize(E.Vector2(layout.width/width,layout.height/height))
+            sonarPanel.Color=sonarOpen and panelColor or E.Color.Transparent
+            sonarBody.RectTransform.RelativeOffset=sonarOpen and E.Vector2(.025,.36) or E.Vector2.Zero
+            sonarBody.RectTransform.Resize(sonarOpen and E.Vector2(.95,.62) or E.Vector2.One)
+            for _,b in ipairs({G.sonarPowerButton,G.sonarHideButton,G.sonarActiveButton,G.sonarPassiveButton,G.sonarMineralButton}) do
+                b.Visible=sonarOpen
+            end
+            sonarUI.width,sonarUI.height,sonarUI.open=width,height,sonarOpen
+        end
+        sonarPanel.Visible=sonarOpen or powered
         expand.Visible=not sonarOpen and powered
-        for _,b in ipairs({G.sonarPowerButton,G.sonarHideButton,G.sonarActiveButton,G.sonarPassiveButton,G.sonarMineralButton}) do b.Visible=sonarOpen end
         if sonar then attach(item,sonar) else detach() end
-        G.sonarPowerButton.Text=text(s.sonar and 'sonar_on' or 'sonar_off')
-        G.sonarPowerButton.Selected=powered
-        G.sonarActiveButton.Selected=s.sonar==true and s.sonarActive~=false
-        G.sonarPassiveButton.Selected=s.sonar==true and s.sonarActive==false
-        G.sonarMineralButton.Selected=powered and s.minerals==true and s.sonarActive~=false
-        sonarStatus.Visible=not powered
-        sonarStatus.Text=text(s.sonar and 'no_power' or 'sonar_off')
+        local enabled,active,minerals=s.sonar==true,s.sonarActive~=false,s.minerals==true
+        if sonarUI.enabled~=enabled or sonarUI.active~=active or sonarUI.minerals~=minerals or
+            sonarUI.powered~=powered or sonarUI.language~=language then
+            G.sonarPowerButton.Text=text(enabled and 'sonar_on' or 'sonar_off')
+            G.sonarPowerButton.Selected=powered
+            G.sonarActiveButton.Selected=enabled and active
+            G.sonarPassiveButton.Selected=enabled and not active
+            G.sonarMineralButton.Selected=powered and minerals and active
+            sonarStatus.Visible=not powered
+            sonarStatus.Text=text(enabled and 'no_power' or 'sonar_off')
+            sonarUI.enabled,sonarUI.active,sonarUI.minerals=enabled,active,minerals
+            sonarUI.powered,sonarUI.language=powered,language
+        end
         if hosted then
-            hosted.frame.Visible=layout.visible and powered
-            if layout.visible and powered then sonar.UpdateHUDComponentSpecific(E.Character.Controlled,dt,E.Game.GameScreen.Cam) end
+            hosted.frame.Visible=powered
+            if powered then sonar.UpdateHUDComponentSpecific(E.Character.Controlled,dt,E.Game.GameScreen.Cam) end
         end
         if not hud then
             if panel.Visible then panel.AddToGUIUpdateList(false,8) else rightTab.AddToGUIUpdateList(false,9) end
