@@ -324,6 +324,14 @@ class AegisNativeRepairTests(LuaCase):
 
 
 class AegisLightTests(LuaCase):
+    def setUp(self):
+        super().setUp()
+        self.lua.execute("""
+            lightItem={Prefab={ConfigElement={GetChildElement=function(name)
+                assert(name=='LightComponent');return {}
+            end}}}
+        """)
+
     def test_each_confirmed_shot_emits_one_family_specific_flash_at_the_muzzle(self):
         self.lua.execute("""
             local calls={}
@@ -335,7 +343,7 @@ class AegisLightTests(LuaCase):
             G={now=1,attachment=function() return {x=10,y=20} end,
                 toolPose=function() return {muzzle={x=33,y=44},angle=.5} end,energy=function() return 100 end}
             require('AegisSuit.lights').install(G,E)
-            local s={item={},owner={},mode='combat',lastPulse={x=500,y=600},shotTime=1,ballisticShot=true}
+            local s={item=lightItem,owner={},mode='combat',lastPulse={x=500,y=600},shotTime=1,ballisticShot=true}
             G.updateLights(s,true);G.updateLights(s,false)
             assert(#calls==1 and calls[1][1]=='aegisgaussmuzzle')
             assert(calls[1][2].X==33 and calls[1][2].Y==44 and calls[1][4]==-.5)
@@ -356,7 +364,7 @@ class AegisLightTests(LuaCase):
                 toolPose=function(c) assert(c);return {muzzle={x=1,y=2}} end,
                 mount=function(c) assert(c);return {x=1,y=2} end}
             require('AegisSuit.lights').install(G,E)
-            local s={item={}}
+            local s={item=lightItem}
             G.updateLights(s);assert(count==0)
             owner={};G.updateLights(s);assert(count==2)
         """)
@@ -366,18 +374,22 @@ class AegisLightTests(LuaCase):
             local count,removed=0,0
             E={Vector2=function(x,y) return {X=x,Y=y} end,Color=function(...) return {...} end}
             E.LuaUserData={RegisterType=function() end,CreateStatic=function()
-                return function() count=count+1;return {Remove=function() removed=removed+1 end} end
+                return function(_,range)
+                    count=count+1;return {Range=range or 550,Remove=function() removed=removed+1 end}
+                end
             end}
-            local owner={};local suit={}
+            local owner={}
             G={now=0,attachment=function() return {x=10,y=20} end,
                 restGoal=function() return {x=10,y=20} end,
                 toolPose=function() return {muzzle={x=10,y=20}} end,
                 mount=function() return {x=10,y=20} end,energy=function() return 100 end}
             require('AegisSuit.lights').install(G,E)
-            local s={item=suit,owner=owner,mode='off'}
+            local s={item=lightItem,owner=owner,mode='off'}
             G.updateLights(s);assert(count==2 and s.lights.helmet.Range>0)
             G.energy=function() return 0 end
-            G.updateLights(s);assert(count==2 and s.lights.helmet.Range==0 and s.lights.tool.Range==0)
+            G.updateLights(s)
+            assert(count==2 and not s.lights.helmet.Enabled and not s.lights.tool.Enabled)
+            assert(s.lights.helmet.Range>0 and s.lights.tool.Range>0,'dark lights lost valid shadow ranges')
             G.removeLights(s);assert(removed==2 and s.lights==nil)
             G.removeLights(s);assert(removed==2)
         """)

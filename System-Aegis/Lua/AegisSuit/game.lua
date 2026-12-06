@@ -35,6 +35,8 @@ function M.new(E)
         return G.states[item]
     end
     function G.container(item,index)
+        local inventory=item and (index or 1)==1 and item.OwnInventory
+        if inventory then return inventory end
         local c=U.component(item,'ItemContainer',index)
         return c and c.Inventory
     end
@@ -56,8 +58,9 @@ function M.new(E)
     function G.spend(item,cost)
         local source=G.source(item)
         if not source then return 0 end
-        local value,fraction=Core.debit(G.energy(item),cost)
-        source.Condition=value*source.MaxCondition/100
+        local capacity=source.MaxCondition
+        local value,fraction=Core.debit(Core.charge(source.Condition,capacity,true),cost)
+        source.Condition=value*capacity/100
         return fraction
     end
     function G.air(owner)
@@ -129,8 +132,8 @@ function M.new(E)
         end
         return G.attachment(owner,10,88,draw)
     end
-    function G.toolPose(owner,state,draw,point)
-        local base,rotation,facing=G.mount(owner,draw)
+    function G.toolPose(owner,state,draw,point,base,rotation,facing)
+        if not base then base,rotation,facing=G.mount(owner,draw) end
         local angles=draw and not G.authoritative and (state.drawAngles or state.toolAngles) or state.toolAngles
         if angles then
             local key=draw and 'drawPose' or 'simPose'

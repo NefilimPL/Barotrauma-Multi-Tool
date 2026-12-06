@@ -364,12 +364,49 @@ class CombinedPanelClientTests(LuaCase):
 
 class SuitConeLightTests(LuaCase):
 
+    def test_idle_light_skips_tool_geometry_and_resumes_at_the_target_or_muzzle(self):
+        self.lua.execute("""
+            local poseReads,particles,power=0,0,100
+            local E={LimbType={Head=1},Color=function(...) return {...} end}
+            E.Vector2=setmetatable({Zero={X=0,Y=0}}, {__call=function(_,x,y) return {X=x,Y=y} end})
+            E.LuaUserData={RegisterType=function() end,CreateStatic=function() return function(_,range)
+                return {Range=range or 550,Remove=function() end}
+            end end}
+            E.Game={ParticleManager={CreateParticle=function(_,p)
+                assert(p.X==55 and p.Y==60);particles=particles+1
+            end}}
+            local s={hasArm=true,item={Prefab={ConfigElement={GetChildElement=function() return {} end}}},owner={}}
+            local G={now=2,energy=function() return power end,
+                attachment=function() return {x=10,y=20},0,1 end,
+                toolPose=function()
+                    poseReads=poseReads+1;return {muzzle={x=55,y=60},angle=.3}
+                end}
+            require('AegisSuit.lights').install(G,E)
+            for i=1,60 do G.updateLights(s,false) end
+            assert(poseReads==0 and s.lights.helmet.Enabled and not s.lights.tool.Enabled,
+                'idle tool light still computes the muzzle')
+            s.active=true;s.target={kind='weld',point={x=70,y=80}}
+            G.updateLights(s,false)
+            assert(s.lights.tool.Enabled and s.lights.tool.Position.X==70 and s.lights.tool.Range==120)
+            assert(poseReads==0,'weld light did not reuse the contact point')
+            s.active=false;s.target=nil;s.lastPulse={x=180,y=0};s.shotTime=G.now
+            G.updateLights(s,true)
+            assert(poseReads==1 and particles==1 and s.lights.tool.Enabled)
+            assert(s.lights.tool.Range==300 and s.lights.tool.Position.X==55)
+            G.now=G.now+10
+            G.updateLights(s,false)
+            assert(poseReads==1 and particles==1 and not s.lights.tool.Enabled)
+            power=0;s.shotTime=G.now
+            G.updateLights(s,true)
+            assert(poseReads==2 and particles==2 and not s.lights.helmet.Enabled and not s.lights.tool.Enabled)
+        """)
+
     def test_helmet_uses_native_cone_template_follows_head_and_loses_power(self):
         self.lua.execute("""
             local template={cone=true};local sources={};local removed=0;local facing=1;local power=100
             local function source(arg,radius)
                 assert(radius==nil or radius>0,"zero-radius light constructor")
-                local light={template=arg,Remove=function() removed=removed+1 end}
+                local light={template=arg,Range=radius or 550,Remove=function() removed=removed+1 end}
                 sources[#sources+1]=light;return light
             end
             local E={LuaUserData={RegisterType=function() end,CreateStatic=function() return source end},
