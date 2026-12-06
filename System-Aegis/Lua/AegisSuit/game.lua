@@ -157,6 +157,9 @@ function M.new(E)
         return item and not item.Removed and not item.ParentInventory and
             (not item.HasAccess or item.HasAccess(owner))
     end
+    local function canTargetDevice(owner,state,item)
+        return G.repairEligible(owner,item) and (state.repairing==item or Core.canStartDeviceRepair(item))
+    end
     function G.visible(owner,base,t)
         local hit=G.cast(base,t.point,0,owner,t.kind~='combat',true,t.kind=='grab' and t.entity or nil)
         if not hit then return true end
@@ -233,7 +236,7 @@ function M.new(E)
         if type(mass)~='number' or not (mass>0 and mass<math.huge) then return false end
         return character or (mass<=C.maxGrabMass and G.portable(target))
     end
-    function G.gather(owner,s,grabOrigin)
+    function G.gather(owner,s,grabOrigin,skipRepairScan)
         local targets,base={},grabOrigin or G.mount(owner)
         local automatic=owner.IsBot
         local function add(t,range)
@@ -256,26 +259,33 @@ function M.new(E)
             end
         end
         if automatic or s.mode=='repair' then
-            U.each(E.Util.GetItemGroup('aegis.suit.repairables'),function(item)
-                if G.repairEligible(owner,item) and item.Condition<item.MaxCondition-.01 then
-                    add({id='i'..item.ID,kind='repair',entity=item,point=position(item),damaged=true},Core.repairRange())
+            local repairRange=Core.repairRange()
+            local function addDevice(item)
+                if canTargetDevice(owner,s,item) and item.Condition<item.MaxCondition-.01 then
+                    add({id='i'..item.ID,kind='repair',entity=item,point=position(item),damaged=true},repairRange)
                 end
-            end)
-            U.each(E.Structure.WallList,function(wall)
-                if not wall.Removed and wall.HasBody and not wall.Indestructible and not wall.Prefab.Platform then
-                    local p=wall.WorldPosition
-                    if math.abs(p.X-base.x)<Core.repairRange()+C.contactSlack+wall.Rect.Width and
-                        math.abs(p.Y-base.y)<Core.repairRange()+C.contactSlack+wall.Rect.Height then
-                        for section=0,wall.SectionCount-1 do
-                            if wall.SectionDamage(section)>.01 then
-                                local q=wall.SectionPosition(section,true)
-                                add({id='w'..wall.ID..':'..section,kind='weld',entity=wall,section=section,
-                                    point={x=q.X,y=q.Y},damaged=true,emergency=wall.GetSection(section).gap~=nil},Core.repairRange())
-                            end
-                        end
+            end
+            local function addWall(wall,trackedSection)
+                if wall.Removed or not wall.HasBody or wall.Indestructible or wall.Prefab.Platform then return end
+                local p,rect=wall.WorldPosition,wall.Rect
+                local searchRange=repairRange+C.contactSlack
+                if math.abs(p.X-base.x)>=searchRange+rect.Width or math.abs(p.Y-base.y)>=searchRange+rect.Height then return end
+                for section=trackedSection or 0,trackedSection or wall.SectionCount-1 do
+                    if wall.SectionDamage(section)>.01 then
+                        local q=wall.SectionPosition(section,true)
+                        add({id='w'..wall.ID..':'..section,kind='weld',entity=wall,section=section,
+                            point={x=q.X,y=q.Y},damaged=true,emergency=wall.GetSection(section).gap~=nil},repairRange)
                     end
                 end
-            end)
+            end
+            if not skipRepairScan then
+                U.each(E.Util.GetItemGroup('aegis.suit.repairables'),addDevice)
+                U.each(E.Structure.WallList,addWall)
+            elseif s.target then
+                -- A threat scan needs only the bot's current repair target.
+                if s.target.kind=='repair' then addDevice(s.target.entity)
+                elseif s.target.kind=='weld' then addWall(s.target.entity,s.target.section) end
+            end
         end
         if automatic or s.mode=='combat' or s.mode=='grab' then
             U.each(E.Character.CharacterList,function(other)
@@ -403,7 +413,9 @@ function M.new(E)
                         -- Manual selection keeps a valid pinned target. Track it below
                         -- every tick; only acquisition needs the world candidate scan.
                         -- Bots still rescan while working so threats can preempt repair.
-                        local acquire=owner.IsBot or (not s.target and (s.mode~='grab' or s.acquireGrab))
+                        local skipRepairScan=G.now<(s.nextRepairScan or 0)
+                        local acquire=owner.IsBot or (not s.target and not (s.mode=='repair' and skipRepairScan) and
+                            (s.mode~='grab' or s.acquireGrab))
                         local acquiredGrab=false
                         if G.now>=s.nextScan and (owner.IsBot or s.mode~='off') and powered and s.hasArm and acquire then
                             s.nextScan=G.now+C.scanInterval
@@ -413,7 +425,10 @@ function M.new(E)
                                 if owner.Submarine then aim=aim+owner.Submarine.Position end
                                 origin={x=aim.X,y=aim.Y}
                             end
-                            local candidates=G.gather(owner,s,origin)
+                            if not skipRepairScan and (owner.IsBot or s.mode=='repair') then
+                                s.nextRepairScan=G.now+C.repairScanInterval
+                            end
+                            local candidates=G.gather(owner,s,origin,skipRepairScan)
                             if owner.IsBot then
                                 local old=s.target
                                 local mode,target=Core.ai(candidates)
@@ -433,7 +448,7 @@ function M.new(E)
                             end
                         end
                         local target=s.target
-                        if target and target.kind=='repair' and not G.repairEligible(owner,target.entity) then
+                        if target and target.kind=='repair' and not canTargetDevice(owner,s,target.entity) then
                             s.target=nil;target=nil;s.nextScan=0
                         end
                         local advanced=false

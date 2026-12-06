@@ -1,5 +1,6 @@
 local U=require('AegisCombat.util')
-local C=require('AegisSuit.config')
+local Core=require('AegisSuit.core')
+local C=Core.config
 local M={}
 function M.install(G,E)
     local descriptor=E.LuaUserData.RegisterType('Barotrauma.Items.Components.Repairable')
@@ -55,6 +56,7 @@ function M.install(G,E)
         if not r or (r.CurrentFixer and (r.CurrentFixer~=owner or not sessions[r])) then return false end
         local s=sessions[r] or {owner=owner,item=item,repairable=r}
         if not r.CurrentFixer then
+            if not Core.canStartDeviceRepair(target.entity) then return false end
             if not scoped(s,function() return r.StartRepairing(owner,actions.Repair) end) then return false end
             r.currentRepairItem=item;sessions[r]=s
         end
