@@ -300,14 +300,113 @@ class CombinedPanelClientTests(LuaCase):
 
 
 
+    def test_suit_panel_reuses_presentation_until_equipment_or_layout_changes(self):
+        self.lua.execute("""
+            E.AegisHUD=H
+            E.InputTypeLString=function(value) return value end
+            local vector=E.Vector2
+            E.Vector2=setmetatable({Zero=vector(0,0),One=vector(1,1)},
+                {__call=function(_,...) return vector(...) end})
+            local color=E.Color
+            E.Color=setmetatable({Transparent=color(0,0,0,0)},
+                {__call=function(_,...) return color(...) end})
+            local get=E.TextManager.Get
+            E.TextManager.LanguageVersion=0
+            E.TextManager.Get=function(key) return E.TextManager.LanguageVersion..get(key) end
+            local state={mode='off'}
+            local charge,arm=80,false
+            local sonar,powered
+            local sonarUpdates=0
+            local G={equipped=function() return worn end,state=function() return state end,
+                hasArm=function() return arm end,hasImpeller=function() return false end,
+                energy=function() return charge end,ammo=function() end,tank=function() end,
+                module=function() end,readSonar=function() return sonar,powered==true end}
+            require('AegisSuit.ui').install(G,E)
+            local updates,resizes=0,0
+            local status=G.panelStatus
+            local text=status.Text
+            status.Text=nil
+            setmetatable(status,{
+                __index=function(_,key) if key=='Text' then return text end end,
+                __newindex=function(self,key,value)
+                    if key=='Text' then updates=updates+1;text=value else rawset(self,key,value) end
+                end})
+            local rect=G.sonarPanel.RectTransform
+            local resize=rect.Resize
+            rect.Resize=function(size) resizes=resizes+1;resize(size) end
+            G.updateSuitUI(.1);assert(updates==1 and resizes==1 and text:find('80%%'))
+            for i=1,60 do G.updateSuitUI(1/60) end
+            assert(updates==1 and resizes==1,'idle suit rewrites its status and sonar layout')
+            charge=79;arm=true;state.mode='repair';G.updateSuitUI(.1)
+            assert(updates==2 and text:find('79%%') and G.panelButtons.repair.Selected)
+            E.TextManager.LanguageVersion=1;G.updateSuitUI(.1)
+            assert(updates==3 and text:find('1aegis.power',1,true))
+            E.GUI.GUI.Canvas.Rect.Width=1440;G.updateSuitUI(.1)
+            assert(resizes==2 and updates==3)
+            G.panelButtons.sonar.OnClicked();G.updateSuitUI(.1)
+            assert(G.sonarPanel.Visible and resizes==3)
+            local UI=E.GUI
+            local sonarFrame=UI.Frame(UI.RectTransform(E.Vector2.One,UI.GUI.Canvas),'')
+            local sonarView=UI.Frame(UI.RectTransform(E.Vector2.One,sonarFrame.RectTransform),'')
+            sonarFrame.RectTransform.SetPosition=function() end
+            sonarView.RectTransform.SetPosition=function() end
+            sonar={GuiFrame=sonarFrame,sonarView=sonarView,controlContainer={},
+                UpdateHUDComponentSpecific=function() sonarUpdates=sonarUpdates+1 end}
+            state.sonar=true;powered=true
+            for i=1,5 do G.updateSuitUI(1/60) end
+            assert(sonarUpdates==5 and sonarFrame.Visible and G.sonarPowerButton.Selected)
+            powered=false;G.updateSuitUI(1/60)
+            assert(sonarUpdates==5 and not sonarFrame.Visible and not G.sonarPowerButton.Selected)
+            worn=nil;G.updateSuitUI(1/60)
+            assert(not G.sonarPanel.Visible and sonarFrame.RectTransform.Parent==UI.GUI.Canvas)
+        """)
+
+
 class SuitConeLightTests(LuaCase):
+
+    def test_idle_light_skips_tool_geometry_and_resumes_at_the_target_or_muzzle(self):
+        self.lua.execute("""
+            local poseReads,particles,power=0,0,100
+            local E={LimbType={Head=1},Color=function(...) return {...} end}
+            E.Vector2=setmetatable({Zero={X=0,Y=0}}, {__call=function(_,x,y) return {X=x,Y=y} end})
+            E.LuaUserData={RegisterType=function() end,CreateStatic=function() return function(_,range)
+                return {Range=range or 550,Remove=function() end}
+            end end}
+            E.Game={ParticleManager={CreateParticle=function(_,p)
+                assert(p.X==55 and p.Y==60);particles=particles+1
+            end}}
+            local s={hasArm=true,item={Prefab={ConfigElement={GetChildElement=function() return {} end}}},owner={}}
+            local G={now=2,energy=function() return power end,
+                attachment=function() return {x=10,y=20},0,1 end,
+                toolPose=function()
+                    poseReads=poseReads+1;return {muzzle={x=55,y=60},angle=.3}
+                end}
+            require('AegisSuit.lights').install(G,E)
+            for i=1,60 do G.updateLights(s,false) end
+            assert(poseReads==0 and s.lights.helmet.Enabled and not s.lights.tool.Enabled,
+                'idle tool light still computes the muzzle')
+            s.active=true;s.target={kind='weld',point={x=70,y=80}}
+            G.updateLights(s,false)
+            assert(s.lights.tool.Enabled and s.lights.tool.Position.X==70 and s.lights.tool.Range==120)
+            assert(poseReads==0,'weld light did not reuse the contact point')
+            s.active=false;s.target=nil;s.lastPulse={x=180,y=0};s.shotTime=G.now
+            G.updateLights(s,true)
+            assert(poseReads==1 and particles==1 and s.lights.tool.Enabled)
+            assert(s.lights.tool.Range==300 and s.lights.tool.Position.X==55)
+            G.now=G.now+10
+            G.updateLights(s,false)
+            assert(poseReads==1 and particles==1 and not s.lights.tool.Enabled)
+            power=0;s.shotTime=G.now
+            G.updateLights(s,true)
+            assert(poseReads==2 and particles==2 and not s.lights.helmet.Enabled and not s.lights.tool.Enabled)
+        """)
 
     def test_helmet_uses_native_cone_template_follows_head_and_loses_power(self):
         self.lua.execute("""
             local template={cone=true};local sources={};local removed=0;local facing=1;local power=100
             local function source(arg,radius)
                 assert(radius==nil or radius>0,"zero-radius light constructor")
-                local light={template=arg,Remove=function() removed=removed+1 end}
+                local light={template=arg,Range=radius or 550,Remove=function() removed=removed+1 end}
                 sources[#sources+1]=light;return light
             end
             local E={LuaUserData={RegisterType=function() end,CreateStatic=function() return source end},

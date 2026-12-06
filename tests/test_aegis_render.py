@@ -95,6 +95,25 @@ class AegisBeamRenderingTests(LuaCase):
     def test_pulse_snapshot_does_not_overlay_another_beam_on_native_tracer(self):
         self.lua.execute("render();assert(#lines==0,'duplicate custom pulse lines over native tracer')")
 
+    def test_servo_render_uses_one_fresh_torso_sample_per_draw(self):
+        self.lua.execute("""
+            local adapter=require('AegisSuit.game').new({Game={IsSingleplayer=true}})
+            local reads,x=0,0
+            adapter.mount=function(c,isDraw)
+                assert(c==owner and isDraw)
+                reads=reads+1;return {x=x,y=0},.2,-1
+            end
+            G.mount,G.toolPose=adapter.mount,adapter.toolPose
+            state.hasImpeller=false
+            state.toolAngles={upper=.3,lower=.4,head=.5}
+            render()
+            assert(reads==1,'drawing the servo sampled the torso twice')
+            local muzzle=draws[4].point.X
+            x=25;render()
+            assert(reads==2 and math.abs(draws[4].point.X-muzzle-25)<1e-8,
+                'the next draw reused a stale torso sample')
+        """)
+
     def test_idle_combat_head_is_the_original_pulse_laser_barrel(self):
         self.lua.execute("""
             state.target=nil;state.lastPulse=nil;render()

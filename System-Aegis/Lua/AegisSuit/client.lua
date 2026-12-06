@@ -225,7 +225,7 @@ function M.install(G,E,root)
             local target=s.target
             if target and target.entity and not target.entity.Removed and target.kind~='weld' then target.point=U.point(target.entity.WorldPosition) end
             local flash=s.lastPulse and G.now-(s.shotTime or -100)<C.pulseDuration
-            local pose=G.toolPose(owner,s,true,flash and s.lastPulse or nil)
+            local pose=G.toolPose(owner,s,true,flash and s.lastPulse or nil,base,bodyRotation,facing)
             link(batch,cam,atlas,'upper',base,pose.elbow,upperPins[key],depth+8*step)
             link(batch,cam,atlas,'lower',pose.elbow,pose.tip,lowerPins,depth+7*step)
             if s.mode=='combat' then drawPulseHead(batch,cam,pose,depth+6*step)

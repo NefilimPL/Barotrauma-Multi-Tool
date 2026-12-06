@@ -254,6 +254,43 @@ class AegisAcquisitionPerformanceTests(LuaCase):
         """)
 
 
+class AegisInventoryPerformanceTests(LuaCase):
+    def test_native_first_inventory_bypasses_component_enumeration(self):
+        self.lua.execute("""
+            local G=require('AegisSuit.game').new({Game={IsSingleplayer=true}})
+            local first,second={},{}
+            local scans=0
+            local item=setmetatable({OwnInventory=first},{__index=function(_,key)
+                if key=='Components' then
+                    scans=scans+1
+                    return {{Name='ItemContainer',Inventory=first},{Name='ItemContainer',Inventory=second}}
+                end
+            end})
+            assert(G.container(item)==first and G.container(item,1)==first)
+            assert(scans==0,'native first inventory went through the component list')
+            assert(G.container(item,2)==second and scans==1)
+            assert(G.container({Components=item.Components})==first,'missing native inventory lost the fallback')
+        """)
+
+    def test_spending_reads_the_current_battery_once_per_debit(self):
+        self.lua.execute("""
+            local G=require('AegisSuit.game').new({Game={IsSingleplayer=true}})
+            local first={Condition=40,MaxCondition=80,HasTag=function(tag) return tag=='mobilebattery' end}
+            local second={Condition=5,MaxCondition=100,HasTag=first.HasTag}
+            local reads,cell=0,first
+            local inv={GetItemAt=function(slot)
+                assert(slot==0);reads=reads+1;return cell
+            end}
+            local item={OwnInventory=inv,Components={{Name='ItemContainer',Inventory=inv}}}
+            assert(G.spend(item,10)==1 and first.Condition==32)
+            assert(reads==1,'one debit looked up its battery more than once')
+            cell=second
+            assert(G.spend(item,10)==.5 and first.Condition==32 and second.Condition==0 and reads==2)
+            cell=nil
+            assert(G.spend(item,10)==0 and reads==3)
+        """)
+
+
 class AegisMotionPerformanceTests(LuaCase):
     def test_forward_geometry_is_reused_only_while_all_inputs_match(self):
         self.lua.execute("""
