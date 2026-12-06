@@ -25,8 +25,8 @@
       <Item identifier="copper" />
       <Item identifier="plastic" />
     </Deconstruct>
-    <InventoryIcon texture="%ModDir%/Assets/AegisCombat/weapon.png" sourcerect="0,0,1774,887" origin="0.5,0.5" compress="false" />
-    <Sprite texture="%ModDir%/Assets/AegisCombat/weapon.png" sourcerect="0,0,1774,887" origin="0.5,0.5" depth="0.55" compress="false" />
+    <InventoryIcon texture="%ModDir%/Assets/AegisCombat/weapon.png" sourcerect="0,0,222,111" origin="0.5,0.5" compress="false" />
+    <Sprite texture="%ModDir%/Assets/AegisCombat/weapon.png" sourcerect="0,0,222,111" size="7.990990991,7.990990991" origin="0.5,0.5" depth="0.55" compress="false" />
     <Body width="1700" height="640" density="8" />
     <Holdable slots="Any,RightHand+LeftHand" controlpose="true" holdpos="28,-8" aimpos="40,-7" handle1="-405,-115" handle2="280,-150" holdangle="-30" disablewhenrangedweaponequipped="false" msg="ItemMsgPickUpSelect" />
     <RangedWeapon barrelpos="825,75" reload="0.28" holdtrigger="true" combatpriority="75" spread="0" unskilledspread="0" drawhudwhenequipped="true" crosshairscale="0.18">
@@ -63,7 +63,7 @@
       <SubContainer capacity="1" maxstacksize="1" containedstateindicatorstyle="battery">
         <Containable items="aegisshieldmodule" />
       </SubContainer>
-      <SlotIcon slotindex="1" texture="%ModDir%/Assets/AegisModules/shield-module.png" sourcerect="0,0,1254,1254" origin="0.5,0.5" />
+      <SlotIcon slotindex="1" texture="%ModDir%/Assets/AegisModules/shield-module.png" sourcerect="0,0,157,157" origin="0.5,0.5" />
     </ItemContainer>
     <Pump canbeselected="false" maxflow="0" powerconsumption="0" ison="false" />
     <Controller canbeselected="false" istoggle="true" state="false" output="" falseoutput="" hidehud="true" />

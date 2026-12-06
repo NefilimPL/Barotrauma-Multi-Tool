@@ -133,13 +133,11 @@ function Module.new(E)
         return index and U.component(item,'RepairTool',index) or nil
     end
     function G.patch(name,class,method,fn,after,types)
-        local id='aegis.combat.'..name
         local phase=after and E.Hook.HookMethodType.After or E.Hook.HookMethodType.Before
-        if types then E.Hook.Patch(id,class,method,types,fn,phase)
-        else E.Hook.Patch(id,class,method,fn,phase) end
-        G.patches[#G.patches+1]={id,class,method,phase,types}
+        U.patch(E,G.patches,'aegis.combat.'..name,class,method,fn,phase,types)
     end
     function G.cleanup()
+        if G.restoreItemDrawScales then G.restoreItemDrawScales() end
         G.states={}
         AI.executing={}
         AI.activeCombat={}
@@ -148,6 +146,7 @@ function Module.new(E)
         if G.clearVisuals then G.clearVisuals() end
     end
     function G.dispose()
+        U.clearPatches(E,G.patches)
         G.cleanup()
         if G.disposeDiagnostics then G.disposeDiagnostics() end
         if E.Hook and E.Hook.Remove then
@@ -155,11 +154,6 @@ function Module.new(E)
             E.Hook.Remove('roundEnd','aegis.combat.reset')
             E.Hook.Remove('draw','aegis.combat.draw')
         end
-        for _,patch in ipairs(G.patches) do
-            if patch[5] then E.Hook.RemovePatch(patch[1],patch[2],patch[3],patch[5],patch[4])
-            else E.Hook.RemovePatch(patch[1],patch[2],patch[3],patch[4]) end
-        end
-        G.patches={}
     end
     require('AegisCombat.shield_module').install(G,E)
     return G

@@ -1,3 +1,4 @@
+local Outpost=require('AegisCombat.outpost')
 local M={}
 function M.install(G,E)
     if not G.authoritative then return end
@@ -49,9 +50,11 @@ function M.install(G,E)
         if search==objective then finishSearch() end
     end,true)
     G.patch('locker-suit-candidate',class,'CheckItem',function(objective,p)
-        if search~=objective or not p.ReturnValue then return end
-        restore()
+        if not p.ReturnValue then return end
         local item=p['item']
+        if search==objective then restore() end
+        if Outpost.blockPickup(objective,item) then p.ReturnValue=false;return end
+        if search~=objective then return end
         if not G.is(item) or not lockerOf(item) then return end
         -- The engine reads this weight immediately after checking the candidate.
         -- Restore it before scoring the next candidate, including another suit of this prefab.

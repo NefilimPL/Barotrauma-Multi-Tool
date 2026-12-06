@@ -13,8 +13,8 @@
       <RequiredItem identifier="fpgacircuit" />
     </Fabricate>
     <Deconstruct time="15"><Item identifier="titaniumaluminiumalloy" /><Item identifier="copper" /><Item identifier="plastic" /></Deconstruct>
-    <InventoryIcon texture="%ModDir%/Assets/AegisVacuum/vacuum.png" sourcerect="0,0,1774,887" origin="0.5,0.5" compress="false" />
-    <Sprite texture="%ModDir%/Assets/AegisVacuum/vacuum.png" sourcerect="0,0,1774,887" origin="0.5,0.5" depth="0.55" compress="false" />
+    <InventoryIcon texture="%ModDir%/Assets/AegisVacuum/vacuum.png" sourcerect="0,0,222,111" origin="0.5,0.5" compress="false" />
+    <Sprite texture="%ModDir%/Assets/AegisVacuum/vacuum.png" sourcerect="0,0,222,111" size="7.990990991,7.990990991" origin="0.5,0.5" depth="0.55" compress="false" />
     <Body width="1650" height="600" density="7" />
     <Holdable slots="Any,RightHand+LeftHand" controlpose="true" holdpos="22,-8" aimpos="35,-5"
               handle1="-660,-180" handle2="90,-245" holdangle="-25"
@@ -36,13 +36,13 @@
       <RequiredItem identifier="rubber" amount="2" />
       <RequiredItem identifier="fpgacircuit" />
     </Fabricate>
-    <InventoryIcon texture="%ModDir%/Assets/AegisVacuum/backpack.png" sourcerect="0,0,1199,1312" origin="0.5,0.5" compress="false" />
-    <Sprite texture="%ModDir%/Assets/AegisVacuum/backpack.png" sourcerect="0,0,1199,1312" origin="0.5,0.5" depth="0.55" compress="false" />
+    <InventoryIcon texture="%ModDir%/Assets/AegisVacuum/backpack.png" sourcerect="0,0,150,164" origin="0.5,0.5" compress="false" />
+    <Sprite texture="%ModDir%/Assets/AegisVacuum/backpack.png" sourcerect="0,0,150,164" size="7.993333333,8" origin="0.5,0.5" depth="0.55" compress="false" />
     <Body width="850" height="1150" density="5" />
     <Wearable slots="Bag" msg="ItemMsgEquipSelect" canbeselected="false" canbepicked="true" pickkey="Select">
       <sprite name="AegisVacuumPack" texture="%ModDir%/Assets/AegisVacuum/backpack.png"
-              sourcerect="0,0,1199,1312" limb="Torso" origin="0.80,0.5"
-              scale="0.041" inheritscale="false" inheritlimbdepth="true" />
+              sourcerect="0,0,150,164" limb="Torso" origin="0.80,0.5"
+              scale="0.328" inheritscale="false" inheritlimbdepth="true" />
     </Wearable>
     <Holdable slots="RightHand+LeftHand" holdpos="0,-60" handle1="0,510" handle2="0,510" holdangle="0"
               msg="ItemMsgPickUpUse" pickkey="Use" canbeselected="false" />
@@ -54,7 +54,7 @@
   </Item>
   <Item identifier="aegisvacuumpage" name="Aegis internal storage" category="Misc" hideinmenus="true"
         tags="aegisvacuumpage" scale="0.001" maxstacksize="1" allowdeconstruct="false">
-    <Sprite texture="%ModDir%/Assets/AegisVacuum/backpack.png" sourcerect="0,0,1199,1312" origin="0.5,0.5" />
+    <Sprite texture="%ModDir%/Assets/AegisVacuum/backpack.png" sourcerect="0,0,150,164" size="7.993333333,8" origin="0.5,0.5" />
     <ItemContainer capacity="200" maxstacksize="1" hideitems="true" drawinventory="false"
                    canbeselected="false" allowdraganddrop="false" removecontaineditemsondeconstruct="false" />
   </Item>

@@ -43,7 +43,7 @@ function M.install(G,E)
             E.Game.ParticleManager.CreateParticle(particle,E.Vector2(muzzle.x,muzzle.y),E.Vector2.Zero,-pose.angle)
         end
         local point=s.target and s.target.point or muzzle
-        move(s.lights.helmet,owner,head,650,E.Color(225,237,255,175))
+        move(s.lights.helmet,owner,head,550,E.Color(225,237,255,175))
         s.lights.helmet.Rotation=direction
         s.lights.helmet.Enabled=powered
         local repairing=s.active and s.target and (s.target.kind=='repair' or s.target.kind=='weld')

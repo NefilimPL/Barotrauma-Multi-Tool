@@ -1,6 +1,7 @@
 local C=require('AegisVacuum.config')
 local Core=require('AegisVacuum.core')
 local U=require('AegisCombat.util')
+local RenderBatch=require('AegisCombat.render_batch')
 local M={}
 function M.install(G,E,root)
     local gui=type(E.GUI)=='table' and E.GUI.GUI or E.GUI
@@ -8,6 +9,9 @@ function M.install(G,E,root)
     E.LuaUserData.RegisterType('Microsoft.Xna.Framework.Graphics.BlendState')
     local blend=E.LuaUserData.CreateStatic('Microsoft.Xna.Framework.Graphics.BlendState')
     local backpack=E.Sprite(root..'/Assets/AegisVacuum/backpack.png',E.Vector2(.5,.5))
+    local packFrame=E.ItemPrefab.Prefabs[C.pack].Sprite.SourceRect
+    backpack.SourceRect=packFrame
+    backpack.Origin=E.Vector2(packFrame.Width/2,packFrame.Height/2)
     local stream
     local effects={}
     function G.onTransfer(id,point) effects[#effects+1]={id=id,x=point.x,y=point.y,age=0} end
@@ -34,7 +38,10 @@ function M.install(G,E,root)
                     local mount={x=pos.X-facing*16*math.cos(angle),y=pos.Y+facing*16*math.sin(angle)-3}
                     -- Equipped packs use their native Wearable sprite, including without the nozzle.
                     if ctx.owner.Inventory.GetItemInLimbSlot(E.InvSlotType.Bag)~=ctx.pack then
-                        backpack.Draw(batch,screen(cam,mount),E.Color.White,backpack.Origin,angle,E.Vector2(.041*facing*cam.Zoom,.041*cam.Zoom))
+                        local rect=backpack.SourceRect
+                        local sx,sy=1199*.041/rect.Width,1312*.041/rect.Height
+                        backpack.Draw(batch,screen(cam,mount),E.Color.White,backpack.Origin,angle,
+                            E.Vector2(sx*facing*cam.Zoom,sy*cam.Zoom))
                     end
                     local rear=U.point(item.body.DrawPosition)
                     local origin=G.muzzle(item)
@@ -91,14 +98,11 @@ function M.install(G,E,root)
         end
     end
     G.draw=draw
-    function G.clearEffects() effects={} end
+    function G.clearEffects() effects={};RenderBatch.reset(G) end
     G.patch('draw','Barotrauma.GameScreen','DrawMap',function(screenObj,p)
-        if G.visualError or (not next(G.states) and #effects==0) then return end
-        local batch=p['spriteBatch']
-        batch.Begin(sort.Deferred,blend.NonPremultiplied)
-        local ok,err=pcall(draw,batch,screenObj.Cam)
-        batch.End()
-        if not ok then G.visualError=tostring(err);E.printerror('[Aegis Vacuum] Render: '..tostring(err)) end
+        if not next(G.states) and #effects==0 then return end
+        RenderBatch.draw(G,E,p['spriteBatch'],sort.Deferred,blend.NonPremultiplied,
+            draw,screenObj.Cam,'[Aegis Vacuum] Render: ')
     end,true)
     function G.disposeVisuals() backpack.Remove();if stream then stream.Remove() end;effects={} end
 end

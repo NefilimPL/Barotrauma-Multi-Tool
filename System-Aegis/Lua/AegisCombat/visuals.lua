@@ -1,6 +1,7 @@
 local U=require('AegisCombat.util')
 local C=require('AegisCombat.config')
 local Core=require('AegisCombat.core')
+local RenderBatch=require('AegisCombat.render_batch')
 local M={}
 function M.install(G,E,root)
     -- Current LuaCs exposes GUI drawing under GUI.GUI. Sprite.Draw supplies
@@ -360,21 +361,20 @@ function M.install(G,E,root)
             end
         end
     end
-    function G.clearVisuals() effects={};masks={};G.remote={shields={},rings={}} end
+    function G.clearVisuals()
+        effects={};masks={};G.remote={shields={},rings={}}
+        RenderBatch.reset(G)
+    end
     -- DrawMap ends its batch before returning, and the HUD is drawn afterwards.
     -- This explicit native point avoids depending on historical draw aliases.
     G.patch('draw','Barotrauma.GameScreen','DrawMap',function(screen,p)
-        if G.visualError then return end
-        local batch=p['spriteBatch']
+        local remote=G.remote
+        if #effects==0 and not next(G.states) and not (G.rings and next(G.rings)) and
+            (not remote or (not next(remote.shields) and not next(remote.rings))) then return end
         -- The PNGs contain straight alpha. Default AlphaBlend expects
         -- premultiplied RGB and makes low-opacity energy sheets overbright.
-        batch.Begin(sortMode.Deferred,blend.NonPremultiplied)
-        local ok,err=pcall(G.draw,batch,screen.Cam)
-        batch.End()
-        if not ok then
-            G.visualError=tostring(err)
-            if E.printerror then E.printerror('[Aegis] Rendering failed: '..tostring(err)) end
-        end
+        RenderBatch.draw(G,E,p['spriteBatch'],sortMode.Deferred,blend.NonPremultiplied,
+            G.draw,screen.Cam,'[Aegis] Rendering failed: ')
     end,true)
 end
 return M

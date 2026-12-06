@@ -4,30 +4,53 @@ local M={}
 function M.install(G,E)
     local modes=E.LuaUserData.CreateEnumTable('Barotrauma.Items.Components.Sonar+Mode')
     local watched={}
-    function G.syncSonar(item,state)
-        if not item or item.Removed then return nil,false end
-        local sonar=U.component(item,'Sonar')
-        if not sonar then return nil,false end
-        watched[item]={component=sonar,state=state}
-        local owner=state.owner or G.owner(item)
-        local charge=G.authoritative and G.energy(item) or (state.charge or G.energy(item))
-        local powered=state.sonar==true and owner and not owner.IsDead and not owner.IsUnconscious and
-            G.equipped(owner)==item and charge>0
-        powered=powered==true
-        sonar.Voltage=powered and 1 or 0;sonar.IsActive=powered
-        local mode=state.sonarActive==false and modes.Passive or modes.Active
-        sonar.UseMineralScanner=powered and state.minerals==true and state.sonarActive~=false
-        if state.sonar and sonar.CurrentMode~=mode then sonar.CurrentMode=mode end
+    local function component(item,state)
+        if not item or item.Removed then return end
+        local entry=watched[item]
+        if not entry then
+            local sonar=U.component(item,'Sonar')
+            if not sonar then return end
+            entry={component=sonar}
+            watched[item]=entry
+        end
+        entry.state=state
+        return entry.component
+    end
+    local function setNative(sonar,powered,minerals,mode)
+        local voltage=powered and 1 or 0
+        if sonar.Voltage~=voltage then sonar.Voltage=voltage end
+        if sonar.IsActive~=powered then sonar.IsActive=powered end
+        if sonar.UseMineralScanner~=minerals then sonar.UseMineralScanner=minerals end
+        if mode and sonar.CurrentMode~=mode then sonar.CurrentMode=mode end
+    end
+    function G.readSonar(item,state)
+        return component(item,state),state.sonarPowered==true
+    end
+    function G.syncSonar(item,state,dt)
+        local sonar=component(item,state)
+        if not sonar then state.sonarPowered=false;return nil,false end
+        local powered=false
+        if state.sonar then
+            local owner=state.owner or G.owner(item)
+            if owner and not owner.IsDead and not owner.IsUnconscious and G.equipped(owner)==item then
+                local charge=G.authoritative and G.energy(item) or (state.charge or G.energy(item))
+                powered=charge>0
+                if G.authoritative and dt and powered then
+                    local cost=C.sonarRate*(state.sonarActive==false and .25 or 1)*dt
+                    G.spend(item,cost)
+                    powered=charge>cost or G.energy(item)>0
+                end
+            end
+        end
+        local mode=state.sonar and (state.sonarActive==false and modes.Passive or modes.Active) or nil
+        setNative(sonar,powered,powered and state.minerals==true and state.sonarActive~=false,mode)
         state.sonarPowered=powered
         return sonar,powered
     end
     function G.stopSonar(item,state)
         local entry=watched[item]
         local sonar=entry and entry.component or (not item.Removed and U.component(item,'Sonar'))
-        if sonar and not item.Removed then
-            sonar.IsActive=false;sonar.Voltage=0;sonar.CurrentMode=modes.Passive
-            sonar.UseMineralScanner=false
-        end
+        if sonar and not item.Removed then setNative(sonar,false,false,modes.Passive) end
         if state then state.sonar=false;state.sonarPowered=false end
         watched[item]=nil
     end
@@ -55,11 +78,7 @@ function M.install(G,E)
         G.syncSonar(item,s);return true
     end
     function G.updateSonar(owner,item,state,dt)
-        local _,powered=G.syncSonar(item,state)
-        if G.authoritative and powered then
-            G.spend(item,C.sonarRate*(state.sonarActive==false and .25 or 1)*dt)
-            G.syncSonar(item,state)
-        end
+        G.syncSonar(item,state,dt)
     end
     function G.clearSonars()
         for item,entry in pairs(watched) do G.stopSonar(item,entry.state) end

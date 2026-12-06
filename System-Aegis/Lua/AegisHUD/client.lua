@@ -4,12 +4,12 @@ local M={}
 function M.install(E)
     local UI=E.GUI;local canvas=UI.GUI.Canvas
     local R=require('AegisHUD.controls').new(E)
-    local H={open=true,buttons={}}
+    local H={open=true,buttons={},patches={}}
     -- DrawHudWhenEquipped also authorizes native multiplayer events. Keep it
     -- enabled in XML; suppress only the old client's independent HUD.
     local nativeClass,nativeMethod='Barotrauma.Items.Components.ItemComponent','ShouldDrawHUD'
     local nativePhase=E.Hook.HookMethodType.Before
-    E.Hook.Patch('aegis.hud.native',nativeClass,nativeMethod,function(component,p)
+    U.patch(E,H.patches,'aegis.hud.native',nativeClass,nativeMethod,function(component,p)
         if not E.Game.RoundStarted or tostring(component.Name):lower()~='custominterface' then return end
         local id=U.itemId(component.Item)
         if id=='aegiscombattool' or id=='aegiscompositetool' then
@@ -134,7 +134,7 @@ function M.install(E)
     function H.dispose()
         hide()
         for _,event in ipairs({'think','roundEnd','stop'}) do E.Hook.Remove(event,'aegis.hud.'..event) end
-        E.Hook.RemovePatch('aegis.hud.native',nativeClass,nativeMethod,nativePhase)
+        U.clearPatches(E,H.patches)
         panel.RectTransform.Parent=nil;tab.RectTransform.Parent=nil
     end
     E.Hook.Add('think','aegis.hud.think',function() H.update(1/60) end)

@@ -35,12 +35,12 @@ function F.path(key,asset)
 end
 -- Frame rectangles are shared. The upper link pin centers are measured in each sprite.
 F.servoUpperPins={
-    pirates={25.5,25.5,144.5,25.5},
-    descendens={24,25,145,25},
-    coalition={25,25,144.5,24.5},
-    separatists={25,25,145,25},
-    husk={24,25,145.5,25},
-    clowns={23,25,146.5,25},
+    pirates={12.75,12.75,72.25,12.75},
+    descendens={12,12.5,72.5,12.5},
+    coalition={12.5,12.5,72.25,12.25},
+    separatists={12.5,12.5,72.5,12.5},
+    husk={12,12.5,72.75,12.5},
+    clowns={11.5,12.5,73.25,12.5},
 }
 local frames=require('AegisSuit.atlas')
 function F.frame(key,name)

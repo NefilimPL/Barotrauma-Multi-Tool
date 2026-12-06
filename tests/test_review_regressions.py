@@ -16,7 +16,8 @@ class ReviewRegressionTests(LuaCase):
             bot={IsBot=true,IsDead=false,Inventory={},WorldPosition=vec(0,0),AIController={ObjectiveManager=manager},CanInteractWith=function() return false end}
             gun.ParentInventory=bot.Inventory
             source={kind='Barotrauma.Item',ConditionPercentage=100,WorldPosition=vec(500,0),HasTag=function(tag) return tag=='mobilebattery' end,HasAccess=function() return true end}
-            env={InvSlotType={Any=1},Item={ItemList={source}},LuaUserData={IsTargetType=function(o,name) return o.kind==name end},
+            env={InvSlotType={Any=1},Item={ItemList={source}},LuaUserData={IsTargetType=function(o,name) return o.kind==name end,
+                    RegisterType=function(name) return name end,MakePropertyAccessible=function() end},
                 AIObjectiveContainItem=function() return {IsCompleted=false,Abandon=false,AddSubObjective=function(o) fetching=o end} end,
                 AIObjectiveGetItem=function() fetchCalls=(fetchCalls or 0)+1;return {kind='fetch'} end}
             A=require('AegisCombat.ai');A.install(G,env)

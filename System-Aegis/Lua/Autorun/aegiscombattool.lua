@@ -26,4 +26,12 @@ if not ok then
     G.dispose()
     error('[Aegis] Initialization failed; combat system disabled: '..tostring(err))
 end
+if G.authoritative then
+    local ready,outpostError=pcall(function() require('AegisCombat.outpost').install(G,_G) end)
+    if not ready then printerror('[Aegis] Outpost equipment filtering failed: '..tostring(outpostError)) end
+end
+if CLIENT then
+    local ready,renderError=pcall(function() require('AegisCombat.item_sprites').install(G,_G) end)
+    if not ready then printerror('[Aegis] Item sprite scaling failed: '..tostring(renderError)) end
+end
 print('[Aegis] Combat multitool loaded (server authority: '..tostring(G.authoritative)..').')
