@@ -1,15 +1,34 @@
 import json
+import math
 from pathlib import Path
 
-from lua_support import LuaCase
+from lua_support import ROOT, LuaCase
+from PIL import Image
 
 
 class RingProjectionTests(LuaCase):
+    def test_atlas_contains_animated_heads_flash_and_sparks(self):
+        path = ROOT / 'System-Aegis/Assets/AegisCombat/projectile-effects.png'
+        with Image.open(path) as atlas:
+            self.assertEqual((atlas.mode, atlas.size), ('RGBA', (1024, 1176)))
+            first = atlas.crop((0, 0, 80, 80))
+            second = atlas.crop((80, 0, 160, 80))
+            self.assertNotEqual(first.tobytes(), second.tobytes())
+            self.assertGreater(atlas.getpixel((64, 384))[3], 200)
+            self.assertIsNotNone(atlas.crop((0, 576, 144, 776)).getchannel('A').getbbox())
+
     def capture(self):
         result = self.lua.execute('''
-            local vectors,lines=0,{}
-            local E={Sprite=function() return {} end,
+            local vectors,lines,heads=0,{},{}
+            local E={Sprite=function(path)
+                    local sprite={}
+                    sprite.Draw=function(_,pos,_,origin,angle,scale)
+                        heads[#heads+1]={path=path,pos=pos,rect=sprite.SourceRect,origin=origin,angle=angle,scale=scale}
+                    end
+                    return sprite
+                end,
                 Vector2=function(x,y) vectors=vectors+1;return {X=x,Y=y} end,
+                Rectangle=function(x,y,w,h) return {X=x,Y=y,Width=w,Height=h} end,
                 Color=function(r,g,b,a) return {r,g,b,a} end,
                 LuaUserData={RegisterType=function() end,CreateEnumTable=function() return {} end,
                     CreateStatic=function() return {} end},
@@ -25,22 +44,50 @@ class RingProjectionTests(LuaCase):
             G.draw({}, {Zoom=1.75,
                 Transform={M11=.8,M12=.3,M21=-.4,M22=.7,M41=100,M42=-50},
                 WorldToScreen=function() error('affine camera projection must stay local') end})
-            return {vectors=vectors,lines=lines}
+            return {vectors=vectors,lines=lines,heads=heads}
         ''')
-        return result['vectors'], [[result['lines'][i][j] for j in range(1, 10)]
-                                   for i in range(1, len(result['lines']) + 1)]
+        lines = [[result['lines'][i][j] for j in range(1, 10)]
+                 for i in range(1, len(result['lines']) + 1)]
+        return result['vectors'], lines, result['heads']
 
-    def test_shared_endpoints_bound_managed_vector_allocations(self):
-        vectors, _ = self.capture()
-        self.assertLessEqual(vectors, 110, 'shared circle and trail endpoints were reprojected')
+    def test_ring_head_draws_once_with_world_pose_and_camera_rotation(self):
+        vectors, lines, heads = self.capture()
+        self.assertEqual(len(heads), 1)
+        head = heads[1]
+        self.assertTrue(head['path'].endswith('/projectile-effects.png'))
+        self.assertAlmostEqual(head['pos']['X'], 140)
+        self.assertAlmostEqual(head['pos']['Y'], -69)
+        self.assertAlmostEqual(head['angle'], math.atan2(.3, .8) - math.atan2(.8, .6))
+        self.assertEqual(head['origin']['X'], head['rect']['Width'] / 2)
+        self.assertEqual(head['origin']['Y'], head['rect']['Height'] / 2)
+        self.assertLessEqual(vectors, 9)
 
-    def test_every_drawn_segment_matches_recorded_preoptimization_appearance(self):
-        _, actual = self.capture()
+    def test_trail_preserves_both_strokes_and_uses_actual_path(self):
+        _, actual, _ = self.capture()
         expected = json.loads((Path(__file__).parent / 'fixtures/combat-ring-lines.json').read_text())['lines']
-        self.assertEqual(len(actual), len(expected))
-        for row, reference in zip(actual, expected):
-            for value, old in zip(row, reference):
-                self.assertAlmostEqual(value, old, places=6)
+        self.assertEqual(actual, expected[:4])
+
+    def test_draw_hook_batches_only_while_combat_visuals_exist(self):
+        self.lua.execute('''
+            local hook,batches
+            local E={LuaUserData={RegisterType=function() end,CreateEnumTable=function() return {} end,
+                CreateStatic=function() return {} end}}
+            local s={}
+            local G={now=0,authoritative=true,states={[{}]=s},rings={},remote={rings={},shields={}},
+                patch=function(id,_,_,fn) if id=='draw' then hook=fn end end}
+            local params={spriteBatch={Begin=function() batches=(batches or 0)+1 end,End=function() end}}
+            require('AegisCombat.visuals').install(G,E,'mod')
+            G.draw=function() end
+            hook({},params)
+            assert(not batches,'an idle multitool opened an empty sprite batch')
+            s.shield={};hook({},params);assert(batches==1);s.shield=nil
+            G.rings[1]={alive=true};hook({},params);assert(batches==2);G.rings[1]=nil
+            G.onEffect('shot',{x=0,y=0},0,1);hook({},params);assert(batches==3)
+            G.updateVisuals(.17);hook({},params);assert(batches==3,'expired muzzle flash still opened a batch')
+            G.authoritative=false;G.remote={received=0,rings={{alive=true}},shields={}}
+            hook({},params);assert(batches==4)
+            G.now=.5;hook({},params);assert(batches==4,'expired network state still opened a batch')
+        ''')
 
 
 class ShieldBandsTests(LuaCase):

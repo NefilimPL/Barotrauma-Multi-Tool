@@ -29,7 +29,7 @@ class RenderLifecycleTests(LuaCase):
                 local function draw() draws=draws+1;return {valid=false} end
                 g.context=draw
                 require(module).install(g,E,'mod')
-                g.states[{}]={}
+                g.states[{}]={};g.rings={{alive=true}};g.authoritative=true
                 if not vacuum then g.draw=draw end
                 local broken=true
                 local p={spriteBatch={Begin=function()

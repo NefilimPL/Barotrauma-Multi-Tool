@@ -6,7 +6,11 @@ local Module={}
 function Module.new(E)
     E=E or _G
     local G={states={},now=0,frame=0,patches={},env=E}
-    function G.isWeapon(item) return item and not item.Removed and U.itemId(item)==C.identifier end
+    function G.isWeapon(item)
+        if not item or item.Removed then return false end
+        local state=G.states[item]
+        return (state and state.runtimeReady) or U.itemId(item)==C.identifier
+    end
     function G.state(item)
         local s=G.states[item]
         if not s then
@@ -15,9 +19,19 @@ function Module.new(E)
         end
         return s
     end
+    function G.damageEnabled(item)
+        local state=G.states[item]
+        local permission
+        if state and state.runtimeReady then permission=state.permission
+        else permission=U.component(item,'LightComponent') end
+        return permission and permission.IsOn or false
+    end
     function G.flags(item)
-        local cutter,ext,damage=U.component(item,'Pump'),U.component(item,'Controller'),U.component(item,'LightComponent')
-        return {cutter=cutter and cutter.IsOn or false,extinguisher=ext and ext.State or false,damage=damage and damage.IsOn or false}
+        local state=G.states[item]
+        local cutter,ext
+        if state and state.runtimeReady then cutter,ext=state.cutter,state.extinguisher
+        else cutter,ext=U.component(item,'Pump'),U.component(item,'Controller') end
+        return {cutter=cutter and cutter.IsOn or false,extinguisher=ext and ext.State or false,damage=G.damageEnabled(item)}
     end
     function G.source(item,slot)
         local source=item.OwnInventory and item.OwnInventory.GetItemAt(slot)
@@ -46,28 +60,36 @@ function Module.new(E)
         return blocked,broken or G.shieldCharges(item)==0
     end
     function G.owner(item)
-        local owner=item.ParentInventory and item.ParentInventory.Owner
+        local inventory=item.ParentInventory
+        local owner=inventory and inventory.Owner
         return owner and E.LuaUserData.IsTargetType(owner,'Barotrauma.Character') and owner or nil
     end
-    function G.context(item,character)
-        local ctx=G.flags(item)
+    function G.context(item,character,passive)
+        local ctx=passive and {damage=G.damageEnabled(item)} or G.flags(item)
         local owner=character or G.owner(item)
         ctx.owner=owner
         ctx.bot=owner and owner.IsBot or false
         ctx.valid=false
-        if owner and not owner.Removed and not owner.IsDead and not owner.IsUnconscious and item.Condition>0 then
-            local inv=owner.Inventory
-            ctx.valid=inv and inv.GetItemInLimbSlot(E.InvSlotType.RightHand)==item
-                and inv.GetItemInLimbSlot(E.InvSlotType.LeftHand)==item or false
+        -- The passive update has already checked the live holder and both hand slots.
+        local available=passive or (owner and not owner.Removed and not owner.IsDead and not owner.IsUnconscious)
+        if available and item.Condition>0 then
             ctx.aim=owner.IsKeyDown(E.InputType.Aim)
-            ctx.repairing=false
-            if owner.SelectedItem then
-                U.each(owner.SelectedItem.Repairables,function(r) if r.CurrentFixer==owner then ctx.repairing=true end end)
+            if passive then
+                ctx.valid=true
+            else
+                local inv=owner.Inventory
+                ctx.valid=inv and inv.GetItemInLimbSlot(E.InvSlotType.RightHand)==item
+                    and inv.GetItemInLimbSlot(E.InvSlotType.LeftHand)==item or false
+                ctx.repairing=false
+                local selected=owner.SelectedItem
+                if selected then
+                    U.each(selected.Repairables,function(r) if r.CurrentFixer==owner then ctx.repairing=true end end)
+                end
+                ctx.task=ctx.bot and AI.task(owner,item) or nil
             end
-            ctx.task=ctx.bot and AI.task(owner,item) or nil
             if ctx.bot then ctx.damage=AI.combatAllowed(owner,item) end
         end
-        ctx.mode=Core.mode(ctx)
+        if not passive then ctx.mode=Core.mode(ctx) end
         return ctx
     end
     function G.transition(s,ctx,passive)
@@ -114,7 +136,7 @@ function Module.new(E)
         if component~=chosen then
             -- Native fire/leak objectives request the first RepairTool. Redirect
             -- to the selected one once; Item.Use also enumerates all components.
-            if ctx.bot and component==U.component(item,'RepairTool') then chosen.Use(dt,character) end
+            if ctx.bot and component==G.toolComponent(item,'weld') then chosen.Use(dt,character) end
             return false
         end
         if not G.claimAction(s,ctx.mode) then return false end
@@ -130,7 +152,10 @@ function Module.new(E)
     end
     function G.toolComponent(item,mode)
         local index=mode=='weld' and 1 or mode=='cut' and 2 or mode=='extinguish' and 3 or nil
-        return index and U.component(item,'RepairTool',index) or nil
+        if not index then return end
+        local state=G.states[item]
+        if state and state.runtimeReady then return state.tools[index] end
+        return U.component(item,'RepairTool',index)
     end
     function G.patch(name,class,method,fn,after,types)
         local phase=after and E.Hook.HookMethodType.After or E.Hook.HookMethodType.Before

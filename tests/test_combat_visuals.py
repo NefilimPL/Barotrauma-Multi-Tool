@@ -16,7 +16,7 @@ class VisualContractTests(LuaCase):
             local cam={Zoom=1,WorldView={X=0,Y=100,Width=100,Height=100},WorldToScreen=function(p) return p end}
             for i=1,64 do G.onEffect('shieldhit',{x=50+i%4,y=50},0,7) end
             G.draw({},cam)
-            assert(draws==1 and sounds==1,'pellet burst multiplied the same impact rendering/audio')
+            assert(draws==3 and sounds==1,'pellet burst multiplied the same impact rendering/audio')
             G.clearVisuals();draws=0
             G.onEffect('hit',{x=10000,y=10000},0,1);G.draw({},cam)
             assert(draws==0,'offscreen broadcasts consumed impact draw time')
@@ -26,7 +26,9 @@ class VisualContractTests(LuaCase):
         self.lua.execute('''
             local function v(x,y) return {X=x,Y=y} end
             local position
-            local E={Sprite=function() return {Draw=function(_,p) position=p end} end,Vector2=v,
+            local E={Sprite=function(path) return {Draw=function(_,p)
+                    if path:find('shield-hit.png',1,true) then position=p end
+                end} end,Vector2=v,
                 Rectangle=function(x,y,w,h) return {X=x,Y=y,Width=w,Height=h} end,Color=function() return {} end,
                 LuaUserData={RegisterType=function() end,CreateEnumTable=function() return {} end,CreateStatic=function() return {} end},
                 GUI={GUI={DrawLine=function() end}}}
@@ -48,7 +50,7 @@ class VisualContractTests(LuaCase):
             local saved={Name='LightComponent',Light={OffsetFromBody=v(11,22)}}
             local lamp={Name='LightComponent',IsOn=true,IsActive=true,LightOffset=v(670,-90),Light={}}
             local gun={Prefab={Identifier={Value='aegiscombattool'}},Scale=.068,body=body,Components={saved,lamp}}
-            local G={states={[gun]={}},patch=function(_,class,method,fn,after)
+            local G={states={[gun]={lamp=lamp,lampLit=true}},patch=function(_,class,method,fn,after)
                 if method=='RenderLightMap' then
                     assert(class=='Barotrauma.Lights.LightManager' and not after)
                     beforeLightMap=fn
@@ -69,24 +71,38 @@ class VisualContractTests(LuaCase):
                 assert(math.abs(lamp.Light.Rotation-expected)<.001,'cone direction and origin disagree')
             end
             assert(saved.Light.OffsetFromBody.X==11,'manual damage permission light was modified')
+            G.states[gun].lampLit=false;refreshed=false
+            beforeLightMap()
+            assert(not refreshed,'switched-off lamp touched the native body')
         ''')
 
     def test_impact_is_visible_at_contact(self):
         self.lua.execute('''
             local function v(x,y) return {X=x,Y=y} end
-            local E={Sprite=function() return {Draw=function(_,_,_,_,_,scale) sheetSize=scale.X end} end,
+            local draws={}
+            local E={Sprite=function(path)
+                    local sprite={}
+                    sprite.Draw=function(_,position,_,pivot,angle,scale)
+                        draws[#draws+1]={path=path,rect=sprite.SourceRect,position=position,angle=angle,scale=scale}
+                    end
+                    return sprite
+                end,
                 Vector2=v,Rectangle=function(x,y,w,h) return {X=x,Y=y,Width=w,Height=h} end,
                 LuaUserData={RegisterType=function() end,CreateEnumTable=function() return {} end,CreateStatic=function() return {} end},
-                Color=function(r,g,b,a) return {A=a} end,
-                GUI={GUI={DrawLine=function(_,a,b,color,_,width)
-                    if width>=3 and color.A>=180 then brightLines=(brightLines or 0)+1 end
-                end}}}
+                Color=function() return {} end,
+                GUI={GUI={DrawLine=function() error('impact tessellated a flash or spark') end}}}
             local G={now=0,authoritative=false,remote={received=0,rings={},shields={}},patch=function() end}
             require('AegisCombat.visuals').install(G,E,'mod')
             local camera={Zoom=1,WorldToScreen=function(p) return p end}
-            G.onEffect('wallhit',{x=0,y=0},0,1);G.draw({},camera)
-            assert(sheetSize>=.22,'impact sheet is too small to read in combat')
-            assert(brightLines and brightLines>0,'impact has no bright substantial flash')
+            G.onEffect('wallhit',{x=15,y=25},.8,1);G.draw({},camera)
+            assert(#draws==3 and draws[1].scale.X>=.22,'impact lost its sheet or batched overlays')
+            assert(draws[2].position.X==15 and draws[2].position.Y==25,'flash moved away from contact')
+            assert(draws[3].angle==-.8,'spark fan does not follow the impact normal')
+            G.updateVisuals(.12);G.draw({},camera)
+            assert(draws[2].rect.X~=draws[5].rect.X and draws[3].rect.X~=draws[6].rect.X,'impact animation stalled')
+            assert(draws[6].position.Y<draws[3].position.Y,'sparks do not fall along the world Y axis')
+            G.updateVisuals(.24);G.draw({},camera)
+            assert(#draws==7,'spark layers outlived their flash')
         ''')
 
     def test_arc_uses_native_coil_animation_and_spawns_sparks_once_per_event(self):
@@ -127,10 +143,16 @@ class VisualContractTests(LuaCase):
     def test_ring_animates_in_place_and_drawing_never_repeats_sound(self):
         self.lua.execute('''
             local function v(x,y) return {X=x,Y=y} end
-            local E={Sprite=function() return {Draw=function() end} end,Vector2=v,
+            local E={Sprite=function()
+                    local sprite={}
+                    sprite.Draw=function(_,_,_,_,_,scale)
+                        signature=string.format('%d,%d,%.3f,%.3f',sprite.SourceRect.X,sprite.SourceRect.Y,scale.X,scale.Y)
+                    end
+                    return sprite
+                end,Vector2=v,
                 Rectangle=function(x,y,w,h) return {X=x,Y=y,Width=w,Height=h} end,Color=function() return {} end,
                 LuaUserData={RegisterType=function() end,CreateEnumTable=function() return {} end,CreateStatic=function() return {} end},
-                GUI={GUI={DrawLine=function(_,a,b) signature=signature..string.format('%.2f,%.2f;',a.X,b.Y) end}}}
+                GUI={GUI={DrawLine=function() end}}}
             local ring={id=1,x=0,y=0,dx=1,dy=0,radius=6,age=0,alive=true}
             local G={now=0,authoritative=false,remote={received=0,rings={ring},shields={}},patch=function() end,
                 playCombatSound=function() sounds=(sounds or 0)+1 end}

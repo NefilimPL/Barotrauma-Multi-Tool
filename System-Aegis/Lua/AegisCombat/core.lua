@@ -67,9 +67,15 @@ end
 function M.bulletCost(damage)
     return min(C.shieldMaxHitCost,max(C.shieldMinHitCost,(tonumber(damage) or 20)*0.1))
 end
-function M.ring(position,direction,quality)
+function M.ring(position,direction,quality,carrierVelocity)
     local d = M.normalize(direction)
-    return {x=position.x,y=position.y,dx=d.x,dy=d.y,speed=C.speed,
+    local speed=C.speed
+    if carrierVelocity then
+        local vx,vy=d.x*speed+carrierVelocity.x,d.y*speed+carrierVelocity.y
+        speed=sqrt(vx*vx+vy*vy)
+        if speed>1e-8 then d.x,d.y=vx/speed,vy/speed end
+    end
+    return {x=position.x,y=position.y,dx=d.x,dy=d.y,speed=speed,
         age=0,distance=0,radius=C.radius,bouncesLeft=M.bounces(quality),
         damageMultiplier=1,alive=true}
 end

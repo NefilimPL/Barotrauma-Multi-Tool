@@ -63,6 +63,44 @@ class CombatAdapterTests(LuaCase):
         self.lua.execute("setmetatable(gun,{__index=function(_,key) if key=='Identifier' then error('Item has no Identifier') end end})")
         self.assertTrue(self.lua.eval('G.isWeapon(gun)'))
 
+    def test_held_multitool_reuses_components_and_reads_live_modes(self):
+        self.lua.execute('''
+            local reads,handReads=0,0
+            local cutter={Name='Pump',IsOn=false}
+            local controller={Name='Controller',State=false}
+            local permission={Name='LightComponent',IsOn=false}
+            local lamp={Name='LightComponent',IsOn=false,IsActive=false}
+            local weld={Name='RepairTool'}
+            local components={cutter,controller,permission,lamp,weld}
+            gun.Components=nil
+            setmetatable(gun,{__index=function(_,key)
+                if key=='Components' then reads=reads+1;return components end
+            end})
+            local owner={Inventory={GetItemInLimbSlot=function()
+                handReads=handReads+1;return gun
+            end},IsKeyDown=function() return false end}
+            gun.ParentInventory={Owner=owner}
+            local E={InvSlotType={RightHand=1,LeftHand=2},InputType={Aim=1},
+                Hook={Add=function() end},Util={GetItemsById=function() return {gun} end},
+                LuaUserData={CreateEnumTable=function() return {Both=1} end,
+                    RegisterType=function() end,MakeFieldAccessible=function() end,
+                    IsTargetType=function() return true end}}
+            G=require('AegisCombat.game').new(E)
+            G.patch=function() end
+            require('AegisCombat.runtime').install(G,E)
+            G.update(.01)
+            assert(G.states[gun].lamp==lamp and G.toolComponent(gun,'weld')==weld)
+            assert(weld.UsableIn==1 and weld.CharacterUsable)
+            local initialReads=reads
+            handReads=0
+            for _=1,10 do G.update(.01) end
+            assert(handReads==20,'held slots were read twice per tick')
+            cutter.IsOn=true;assert(G.context(gun).mode=='cut')
+            permission.IsOn=true;assert(G.context(gun).mode=='combat')
+            controller.State=true;assert(G.context(gun).mode=='extinguish')
+            assert(reads==initialReads,'runtime and input enumerated cached components')
+        ''')
+
     def test_slot_one_does_not_make_empty_gun_loaded(self):
         self.lua.execute('insert(1,100,false)')
         self.assertFalse(self.lua.eval('G.powered(gun,0)'))
