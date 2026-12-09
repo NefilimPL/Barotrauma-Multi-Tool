@@ -144,7 +144,9 @@ class CombatFeedbackTests(LuaCase):
             fire('wall');assert(lastEvent=='wallhit','last wall contact was silent')
             fire('character')
             assert(deliveredImpulse and deliveredImpulse.x>=30 and deliveredImpulse.y==0)
-            assert(deliveredStun>=.3 and deliveredStun<Core.config.chargeTime+Core.config.reloadTime)
+            -- The standard assault rifle round has a base stun of .25 seconds.
+            assert(deliveredStun>.25 and deliveredStun<=.30,
+                'direct ring stun should be slightly above the assault rifle baseline')
             local directImpulse,directStun=deliveredImpulse.x,deliveredStun
             fire('character',.85)
             assert(deliveredImpulse.x==directImpulse*.85 and deliveredStun==directStun*.85)

@@ -4,7 +4,7 @@ return {
     chargeTime = 0.10, reloadTime = 0.28, shotCost = 1, toolCost = 0.2,
     lightCost = 0.025, rodMultiplier = 0.25,
     speed = 5200, lifetime = 1.6, maxDistance = 3200,
-    hitImpulse = 32, hitStun = 0.35, recoilVelocity = 10, recoilMaxVelocity = 12,
+    hitImpulse = 32, hitStun = 0.28, recoilVelocity = 10, recoilMaxVelocity = 12,
     recoilDuration = 0.20, recoilDistance = 10, recoilAngle = 0.045,
     arcChance = 0.15, arcRadius = 90, arcBurn = 1, arcStun = 0.2,
     arcMaxTargets = 3, arcRetention = 0.75,
