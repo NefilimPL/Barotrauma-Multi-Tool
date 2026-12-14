@@ -12,6 +12,19 @@ end
 function U.itemId(item)
     return item and item.Prefab and tostring(item.Prefab.Identifier.Value):lower() or ''
 end
+function U.eachItemById(E,identifiers,fn)
+    local getItems=E.Util and E.Util.GetItemsById
+    if type(getItems)=='function' then
+        for _,id in ipairs(identifiers) do U.each(getItems(id),fn) end
+        return
+    end
+    -- Some LuaCs installations do not expose the prefab index.
+    local wanted={}
+    for _,id in ipairs(identifiers) do wanted[id]=true end
+    U.each(E.Item and E.Item.ItemList,function(item)
+        if not item.Removed and wanted[U.id(item.Prefab)] then fn(item) end
+    end)
+end
 function U.patch(E,patches,id,class,method,fn,phase,types)
     local patch={id,class,method,phase,types}
     patch.callback=fn

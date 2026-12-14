@@ -48,6 +48,45 @@ class IdlePerformanceTests(LuaCase):
             assert(not G.states[nozzle]);assert(worldReads==0)
         """)
 
+    def test_vacuum_client_discovers_new_nozzles_without_luacs_item_index(self):
+        self.lua.execute("""
+            E.Util.GetItemsById=nil
+            vacuumRuntime(false)
+            local function item(id,kind)
+                return {ID=id,kind=kind,Prefab={Identifier={Value=kind}}}
+            end
+            local spare=item(1,'aegisvacuum')
+            spare.RootContainer=item(2,'aegisvacuumpack')
+            local handTool=item(3,'aegiswrenchscrewdriver')
+            world={spare,handTool}
+            hooks.think()
+            local nozzle=item(4,'aegisvacuum')
+            world[#world+1]=nozzle
+            for i=1,40 do hooks.think() end
+            assert(G.states[nozzle] and not G.states[spare] and not G.states[handTool])
+            nozzle.Removed=true
+            for i=1,40 do hooks.think() end
+            assert(not G.states[nozzle])
+        """)
+
+    def test_combat_client_discovers_only_combat_tools_without_luacs_item_index(self):
+        self.lua.execute("""
+            E.Util.GetItemsById=nil
+            local function item(id) return {Prefab={Identifier={Value=id}},Components={}} end
+            local tool=item('aegiscombattool')
+            local handTool=item('aegiswrenchscrewdriver')
+            local G=require('AegisCombat.game').new(E)
+            G.authoritative=false
+            G.patch=function() end
+            require('AegisCombat.runtime').install(G,E)
+            world={handTool}
+            hooks.think()
+            world[#world+1]=tool
+            for i=1,40 do hooks.think() end
+            assert(G.states[tool] and G.states[tool].runtimeReady)
+            assert(not G.states[handTool])
+        """)
+
     def test_only_authoritative_suction_refreshes_loot_and_finds_new_world_items(self):
         self.lua.execute("""
             local nozzle={ID=1,kind='aegisvacuum',WorldPosition={X=-10000,Y=0}}

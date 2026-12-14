@@ -19,7 +19,7 @@ function M.new(E)
     end
     function G.is(item) return item and not item.Removed and Factions.is(item,'suit') end
     function G.eachSuit(fn)
-        for _,identifier in ipairs(Factions.suitIds) do U.each(E.Util.GetItemsById(identifier),fn) end
+        U.eachItemById(E,Factions.suitIds,fn)
     end
     function G.owner(item)
         local owner=item and item.ParentInventory and item.ParentInventory.Owner

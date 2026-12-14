@@ -57,6 +57,28 @@ class FactionRulesTests(unittest.TestCase):
             for _,id in ipairs(F.suitIds) do assert(seen[id],'update missed '..id) end
         """)
 
+    def test_suit_discovery_without_luacs_item_index(self):
+        self.lua.execute("""
+            local function item(id) return {Prefab={Identifier={Value=id}},Condition=100} end
+            local pirate=item('aegisservosuit')
+            local coalition=item('aegisservosuitcoalition')
+            local module=item('aegisservomodule')
+            local removed=item('aegisservosuithusk')
+            removed.Removed=true
+            local reads=0
+            local items=setmetatable({},{__index=function(_,key)
+                if key=='ItemList' then
+                    reads=reads+1
+                    return {pirate,coalition,module,removed}
+                end
+            end})
+            local G=require('AegisSuit.game').new({Game={IsSingleplayer=true},Item=items})
+            local seen={}
+            G.eachSuit(function(suit) seen[suit]=true end)
+            assert(seen[pirate] and seen[coalition] and not seen[module] and not seen[removed])
+            assert(reads==1,'fallback should scan the list once for all suit identifiers')
+        """)
+
     def test_colored_modules_are_compatible_and_keep_their_own_palette(self):
         self.lua.execute("""
             function part(id) return {Condition=100,MaxCondition=100,Prefab={Identifier={Value=id}}} end

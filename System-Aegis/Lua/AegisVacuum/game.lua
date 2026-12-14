@@ -63,9 +63,8 @@ function M.new(E)
         local out=G.packs(character)
         local selected=character and character.SelectedItem
         if not selected or not E.LuaUserData.IsTargetType(selected,'Barotrauma.Item') then return out end
-        -- LuaCs already indexes items by prefab. Check only backpacks rooted in
-        -- this cabinet, then validate the current access for each candidate.
-        U.each(E.Util.GetItemsById(C.pack),function(pack)
+        -- Validate current access to backpacks rooted in the selected cabinet.
+        U.eachItemById(E,{C.pack},function(pack)
             if G.is(pack,C.pack) and pack.GetRootInventoryOwner()==selected and G.packAccessible(pack,character) then
                 out[#out+1]=pack
             end

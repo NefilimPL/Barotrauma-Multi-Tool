@@ -141,9 +141,7 @@ function M.install(G,E)
         if G.updateTrash then G.updateTrash() end
         if G.now>=refreshAt then
             refreshAt=G.now+C.refreshInterval;vacuums={}
-            -- LuaCs maintains this index on item.created and clears it at round end.
-            -- Discover equipment without crossing into every native item twice a second.
-            U.each(E.Util.GetItemsById(C.vacuum),function(item)
+            U.eachItemById(E,{C.vacuum},function(item)
                 local root=item.RootContainer
                 if not item.Removed and not (root and G.is(root,C.pack)) then
                     vacuums[#vacuums+1]=item

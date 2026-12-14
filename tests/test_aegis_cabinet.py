@@ -37,6 +37,11 @@ class CabinetPackDiscoveryTests(LuaCase):
             character.SelectedItem=other
             packs=G.availablePacks(character)
             assert(#packs==1 and packs[1]==available)
+
+            E.Util.GetItemsById=nil
+            E.Item={ItemList={cabinet,crate,other,elsewhere,available,removed}}
+            packs=G.availablePacks(character)
+            assert(#packs==1 and packs[1]==available)
         """)
 
 
