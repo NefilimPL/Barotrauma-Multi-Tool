@@ -25,6 +25,8 @@ function A.task(character,item)
         if id=='combat' then
             if node.Weapon~=item or not node.Enemy or node.Enemy.Removed or node.Enemy.IsDead then return 'idle' end
             task='combat'
+        elseif id=='mineminerals' and A.miningActive and A.miningActive(character,item,node) then
+            task='cut'
         elseif id=='fix leak' then task='weld'
         elseif id=='repair item' then task='repair'
         elseif id=='extinguish fire' then task='extinguish'
@@ -133,17 +135,56 @@ function A.install(G,E)
     local function heldOrOwned(character,tag)
         return character.Inventory and character.Inventory.FindItemByTag(tag,true)
     end
+    local function ownedTool(character)
+        local inventory=character.Inventory
+        if not inventory then return end
+        local best=inventory.FindItemByIdentifier(C.identifier,true)
+        if not best then return end
+        if best.Condition>0 and G.canSpend(best,0,C.toolCost/60) then return best end
+        if best.Condition<=0 then best=nil end
+        local charged
+        U.each(inventory.FindAllItems(nil,true),function(item)
+            if not charged and G.isWeapon(item) and item.Condition>0 then
+                local powered=G.canSpend(item,0,C.toolCost/60)
+                if not best or powered then best,charged=item,powered end
+            end
+        end)
+        return best
+    end
+    local function equipTool(character,item)
+        local slots=E.InvSlotType
+        local inventory=character.Inventory
+        if inventory.GetItemInLimbSlot(slots.RightHand)==item and inventory.GetItemInLimbSlot(slots.LeftHand)==item then
+            return true
+        end
+        inventory.AttemptToFreeHandsFor(item,false)
+        return character.TryPutItem(item,{slots.RightHand+slots.LeftHand})
+    end
+    require('AegisCombat.mining').install(G,E,A,ownedTool,equipTool)
     local reachOnTool
     -- Leak AI hard-codes a welding-fuel tag in OwnInventory (the first
     -- container). Use its ordinary movement/operation objectives with electric
     -- power instead; hidden fuel probes would never satisfy that check.
     G.patch('ai-electric-welder','Barotrauma.AIObjectiveFixLeak','Act',function(o,p)
         local character=o.character
-        local item=heldOrOwned(character,'weldingequipment')
-        if not G.isWeapon(item) then return end
+        local item=ownedTool(character)
+        if not item then return end
+        if not G.canSpend(item,0,C.toolCost/60) then
+            local fallback
+            U.each(character.Inventory.FindAllItems(nil,true),function(other)
+                if fallback or G.isWeapon(other) or not other.HasTag('weldingequipment') or other.Condition<=0 then return end
+                local component=U.component(other,'RepairTool')
+                if component and not component.IsEmpty(character) then fallback=other end
+            end)
+            if not fallback then
+                if A.resupply(character,item,0,o,C.toolCost/60) then p.PreventExecution=true end
+                return
+            end
+            item=fallback
+        end
         p.PreventExecution=true
-        if not G.canSpend(item,0,C.toolCost/60) then A.resupply(character,item,0,o,C.toolCost/60);return end
         local tool=U.component(item,'RepairTool')
+        local electric=G.isWeapon(item)
         if reachOnTool==nil then reachOnTool=E.LuaUserData.HasMember(tool,'CalculateReach') end
         local reach=reachOnTool and tool.CalculateReach(character) or E.AIObjectiveFixLeak.CalculateReach(tool,character)
         local delta=o.Leak.WorldPosition-character.AnimController.AimSourceWorldPos
@@ -156,20 +197,36 @@ function A.install(G,E)
             objective=E.AIObjectiveOperateItem(tool,character,o.objectiveManager,E.Identifier.Empty,true,o.Leak)
         end
         objective.AbortCondition=function()
-            return item.Removed or o.Leak.Removed or o.Leak.Open<=0 or not G.powered(item,0)
+            if item.Removed or o.Leak.Removed or o.Leak.Open<=0 then return true end
+            if electric then return not G.powered(item,0) end
+            return tool.IsEmpty(character)
         end
         o.AddSubObjective(objective,true)
     end)
-    for _,definition in ipairs({{'AIObjectiveExtinguishFire','fireextinguisher'}, {'AIObjectiveRepairItem','mechanicalrepairtool'}}) do
-        G.patch('ai-fuel-'..definition[1],'Barotrauma.'..definition[1],'Act',function(o,p)
-            local character=o.character
-            local item=heldOrOwned(character,definition[2])
-            if G.isWeapon(item) and not G.canSpend(item,0,C.toolCost/60) then
-                A.resupply(character,item,0,o,C.toolCost/60)
-                p.PreventExecution=true
+    G.patch('ai-fuel-AIObjectiveExtinguishFire','Barotrauma.AIObjectiveExtinguishFire','Act',function(o,p)
+        local character=o.character
+        local item=heldOrOwned(character,'fireextinguisher')
+        if G.isWeapon(item) and not G.canSpend(item,0,C.toolCost/60) then
+            A.resupply(character,item,0,o,C.toolCost/60)
+            p.PreventExecution=true
+        end
+    end)
+    G.patch('ai-prefer-device-repair','Barotrauma.AIObjectiveRepairItem','Act',function(o)
+        local character,target=o.character,o.Item
+        if not character.IsBot or character.BothHandsDisabled or not character.CanInteractWith(target) then return end
+        local item=ownedTool(character)
+        if not item or not G.canSpend(item,0,C.toolCost/60) then return end
+        local matches=false
+        U.each(target.Repairables,function(repairable)
+            if repairable.CurrentFixer and repairable.CurrentFixer~=character then return end
+            for requirements in repairable.RequiredItems do
+                U.each(requirements,function(required)
+                    if not matches and required.MatchesItem(item) then matches=true end
+                end)
             end
         end)
-    end
+        if matches then equipTool(character,item) end
+    end)
     G.patch('ai-reload','Barotrauma.AIObjectiveCombat','Reload',function(o,p)
         if not G.isWeapon(o.Weapon) then return end
         p.PreventExecution=true

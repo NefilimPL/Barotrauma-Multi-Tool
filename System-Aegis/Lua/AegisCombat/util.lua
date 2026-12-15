@@ -53,10 +53,22 @@ function U.powerSources(E)
         state={pending={}};api.__aegisPowerSources=state
         -- LuaCs adds new items to registered groups and clears them at round end.
         -- Build once, rather than walking the entire level for every low-power bot.
-        api.RegisterItemGroup('aegis.powerSources',function(item)
+        local function isSource(item)
             return not item.Removed and (item.HasTag('mobilebattery') or item.HasTag('reactorfuel'))
+        end
+        if not pcall(api.RegisterItemGroup,'aegis.powerSources',isSource) then
+            -- Some LuaCs builds call pairs on the native ItemList when registering a group.
+            state.indexedSources={}
+            local function track(item)
+                if isSource(item) then state.indexedSources[#state.indexedSources+1]=item end
+            end
+            U.each(E.Item and E.Item.ItemList,track)
+            E.Hook.Add('item.created','aegis.sources.index',track)
+        end
+        E.Hook.Add('roundEnd','aegis.sources.clear',function()
+            state.pending={}
+            if state.indexedSources then state.indexedSources={} end
         end)
-        E.Hook.Add('roundEnd','aegis.sources.clear',function() state.pending={} end)
         for _,change in ipairs({
             {'AddTag','tag',{'Barotrauma.Identifier'}},
             {'ReplaceTag','newTag',{'Barotrauma.Identifier','Barotrauma.Identifier'}},
@@ -70,7 +82,7 @@ function U.powerSources(E)
             end,E.Hook.HookMethodType.After)
         end
     end
-    local sources=api.GetItemGroup('aegis.powerSources')
+    local sources=state.indexedSources or api.GetItemGroup('aegis.powerSources')
     local known
     if next(state.pending) then
         known={};for _,source in ipairs(sources) do known[source]=true end

@@ -111,6 +111,23 @@ class CombatAdapterTests(LuaCase):
         self.assertFalse(self.lua.eval('G.canSpend(gun,0,1)'))
         self.assertTrue(self.lua.eval('G.canSpend(gun,0,.01)'))
 
+    def test_supply_index_accepts_an_item_list_that_luacs_cannot_register(self):
+        self.lua.execute('''
+            local hooks,reads={},0
+            local cell={HasTag=function(tag) return tag=='mobilebattery' end}
+            local E={Item={ItemList=function(_,previous)
+                if not previous then reads=reads+1;return cell end
+            end},Util={RegisterItemGroup=function() error('table expected, got userdata') end},
+                Hook={Add=function(event,_,fn) hooks[event]=fn end,Patch=function() end,HookMethodType={After=2}}}
+            local U=require('AegisCombat.util')
+            assert(U.powerSources(E)[1]==cell)
+            assert(U.powerSources(E)[1]==cell and reads==1)
+            hooks.roundEnd()
+            local fuel={HasTag=function(tag) return tag=='reactorfuel' end}
+            hooks['item.created'](fuel)
+            assert(U.powerSources(E)[1]==fuel and #U.powerSources(E)==1)
+        ''')
+
     def test_owner_transition_cancels_partial_charge(self):
         self.lua.execute('''
             state=G.state(gun); state.owner={ID=1};state.chargeStarted=5
@@ -190,6 +207,80 @@ class CombatAdapterTests(LuaCase):
                 Component={Item=gun,Name='RepairTool',StructureFixAmount=-.55,ExtinguishAmount=0}}}}}
         ''')
         self.assertEqual(self.lua.eval('AI.task(operator,gun)'),'cut')
+
+    def test_mining_prefers_powered_aegis_and_only_arms_it_while_aiming(self):
+        self.lua.execute('''
+            insert(0,20,false)
+            local hooks,equipped={},false
+            local manager={}
+            local bot={IsBot=true,Inventory={GetItemInLimbSlot=function() return equipped and gun end},
+                AIController={ObjectiveManager=manager},IsKeyDown=function() return true end}
+            local order={Identifier={Value='mineminerals'},character=bot,DebugTag='mineminerals (Mining)'}
+            manager.CurrentObjective=order
+            local E={InvSlotType={RightHand=1,LeftHand=2},InputType={Aim=1,Shoot=2}}
+            E.LuaUserData={RegisterType=function() end}
+            G=require('AegisCombat.game').new(E)
+            local cutter={Name='RepairTool',Item=gun}
+            gun.Components={{Name='RepairTool',Item=gun},cutter}
+            G.patch=function(id,_,_,fn) hooks[id]=fn end
+            require('AegisCombat.mining').install(G,E,AI,function() return gun end,function(character,item)
+                assert(character==bot and item==gun)
+                equipped=true
+                return true
+            end)
+            hooks['mining-select'](order)
+            local tag={Value='plasmacutter'}
+            assert(hooks['mining-cutter'](gun,{tag=tag}))
+            assert(not hooks['mining-cutter']({},{tag=tag}),'ordinary cutter classification was replaced')
+            assert(AI.task(bot,gun)=='idle')
+            hooks['mining-aim'](bot,{inputType=2,held=true})
+            assert(equipped)
+            hooks['mining-selection-end'](order)
+            assert(not hooks['mining-cutter'](gun,{tag=tag}),'classification leaked to other objectives')
+            assert(G.use(cutter,bot,.1) and not G.use(gun.Components[1],bot,.1))
+            order.CurrentSubObjective={}
+            assert(AI.task(bot,gun)=='idle','the bot cut during a mining subtask')
+            order.CurrentSubObjective=nil
+            G.frame=G.frame+2
+            assert(AI.task(bot,gun)=='idle','mining kept a stale cutter trigger')
+            insert(0,0,false)
+            bot.Inventory.FindItemByIdentifier=function() end
+            hooks['mining-select'](order)
+            assert(not hooks['mining-cutter'](gun,{tag=tag}),'the empty multitool blocked a fallback')
+        ''')
+
+    def test_mining_uses_the_composite_cutter_variant_for_its_fuel(self):
+        self.lua.execute('''
+            local hooks={}
+            local fuel={Condition=20,HasTag=function(tag) return tag=='mobilebattery' end}
+            local tool={Prefab={Identifier={Value='aegiscompositetool'}},Condition=100,Components={}}
+            tool.OwnInventory={GetItemAt=function() return fuel end}
+            for i=1,6 do tool.Components[i]={Name='RepairTool',Item=tool} end
+            local E={InvSlotType={RightHand=1,LeftHand=2},InputType={Aim=1,Shoot=2}}
+            local manager={}
+            local bot={IsBot=true,AIController={ObjectiveManager=manager},HasEquippedItem=function() return true end,
+                IsKeyDown=function() return true end,
+                Inventory={FindItemByIdentifier=function() return tool end}}
+            local order={Identifier={Value='mineminerals'},character=bot,DebugTag='mineminerals (Mining)'}
+            manager.CurrentObjective=order
+            G=require('AegisCombat.game').new(E)
+            G.patch=function(id,_,_,fn) hooks[id]=fn end
+            require('AegisCombat.mining').install(G,E,AI,function() end)
+            hooks['mining-select'](order)
+            hooks['mining-aim'](bot,{inputType=2,held=true})
+            hooks['mining-selection-end'](order)
+            for i,component in ipairs(tool.Components) do
+                local p={user=bot}
+                assert(hooks['mining-composite-mode'](component,p)==(i==5) and p.PreventExecution)
+            end
+            local backup={Name='RepairTool',StructureFixAmount=-1,Item={HasTag=function(tag) return tag=='cuttingequipment' end}}
+            local p={user=bot}
+            assert(hooks['mining-composite-mode'](backup,p)==false and p.PreventExecution)
+            manager.CurrentObjective={}
+            p={user=bot}
+            hooks['mining-composite-mode'](tool.Components[1],p)
+            assert(not p.PreventExecution,'the saved mode must apply again after mining')
+        ''')
 
     def test_separate_instances_have_separate_cooldowns(self):
         self.lua.execute("other={ID=43};G.state(gun).brokenUntil=12")
@@ -278,9 +369,13 @@ class LeakReachTests(LuaCase):
     def test_bot_uses_the_engines_reach_api_for_near_and_far_leaks(self):
         self.lua.execute('''
             local act,added,called
-            local gun,tool={}, {Name='RepairTool'}
+            local gun,tool={Condition=100}, {Name='RepairTool'}
             gun.Components={tool}
-            local bot={Inventory={FindItemByTag=function() return gun end},
+            local vanillaTool={Name='RepairTool',IsEmpty=function() return false end}
+            local vanilla={Condition=100,HasTag=function() return true end,Components={vanillaTool}}
+            local bot={Inventory={FindItemByTag=function() return vanilla end,
+                    FindItemByIdentifier=function() return gun end,
+                    FindAllItems=function() return {vanilla,gun} end},
                 AnimController={AimSourceWorldPos={}}}
             local range=240
             local function check(useModern)
@@ -290,15 +385,17 @@ class LeakReachTests(LuaCase):
                     if useModern then error('cannot access field '..key..' of AIObjectiveFixLeak') end
                     return function(component,character) assert(component==tool);return reach(character) end
                 end})
+                local charged=true
                 local E={AIObjectiveFixLeak=legacy,Identifier={Empty={}},
                     LuaUserData={HasMember=function(o,key) return o[key]~=nil end,
                         RegisterType=function(name) return name end,MakePropertyAccessible=function() end},
                     AIObjectiveGoTo=function() return {kind='move'} end,
                     AIObjectiveOperateItem=function(component)
-                        assert(component==tool);return {kind='weld'}
+                        assert(component==(charged and tool or vanillaTool));return {kind='weld'}
                     end}
-                local G={isWeapon=function(item) return item==gun end,canSpend=function() return true end,
-                    powered=function() return true end,patch=function(id,_,_,fn)
+                vanillaTool.CalculateReach=tool.CalculateReach
+                local G={isWeapon=function(item) return item==gun end,canSpend=function() return charged end,
+                    powered=function() return charged end,patch=function(id,_,_,fn)
                         if id=='ai-electric-welder' then act=fn end
                     end}
                 require('AegisCombat.ai').install(G,E)
@@ -316,6 +413,13 @@ class LeakReachTests(LuaCase):
                 act(o,{})
                 assert(added.kind=='move' and added.UseDistanceRelativeToAimSourcePos
                     and added.CloseEnough==range*.9)
+                if useModern then
+                    charged=false
+                    distance=range-1
+                    act(o,{})
+                    assert(added.kind=='weld' and not added.AbortCondition(),
+                        'an empty Aegis interrupts a fueled welder')
+                end
             end
             check(true)
             check(false)
