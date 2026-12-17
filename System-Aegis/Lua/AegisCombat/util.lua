@@ -45,25 +45,28 @@ function U.clearPatches(E,patches)
         patches[i]=nil
     end
 end
+local powerGroup='aegis.powerSources'
+local function isSource(item)
+    return not item.Removed and (item.HasTag('mobilebattery') or item.HasTag('reactorfuel'))
+end
+local function indexPowerSources(E,state)
+    -- Keep a local index if LuaCs cannot register the group or later loses it.
+    local function track(item)
+        if isSource(item) then state.indexedSources[#state.indexedSources+1]=item end
+    end
+    state.indexedSources={}
+    U.each(E.Item and E.Item.ItemList,track)
+    E.Hook.Add('item.created','aegis.sources.index',track)
+    return state.indexedSources
+end
 function U.powerSources(E)
     local api=E.Util
     -- Share the source index across the equipment autorun module instances.
     local state=api.__aegisPowerSources
     if not state then
         state={pending={}};api.__aegisPowerSources=state
-        -- LuaCs adds new items to registered groups and clears them at round end.
-        -- Build once, rather than walking the entire level for every low-power bot.
-        local function isSource(item)
-            return not item.Removed and (item.HasTag('mobilebattery') or item.HasTag('reactorfuel'))
-        end
-        if not pcall(api.RegisterItemGroup,'aegis.powerSources',isSource) then
-            -- Some LuaCs builds call pairs on the native ItemList when registering a group.
-            state.indexedSources={}
-            local function track(item)
-                if isSource(item) then state.indexedSources[#state.indexedSources+1]=item end
-            end
-            U.each(E.Item and E.Item.ItemList,track)
-            E.Hook.Add('item.created','aegis.sources.index',track)
+        if not pcall(api.RegisterItemGroup,powerGroup,isSource) then
+            indexPowerSources(E,state)
         end
         E.Hook.Add('roundEnd','aegis.sources.clear',function()
             state.pending={}
@@ -82,14 +85,18 @@ function U.powerSources(E)
             end,E.Hook.HookMethodType.After)
         end
     end
-    local sources=state.indexedSources or api.GetItemGroup('aegis.powerSources')
+    local sources=state.indexedSources
+    if not sources then
+        local ok,items=pcall(api.GetItemGroup,powerGroup)
+        sources=ok and type(items)=='table' and items or indexPowerSources(E,state)
+    end
     local known
     if next(state.pending) then
         known={};for _,source in ipairs(sources) do known[source]=true end
     end
     for item in pairs(state.pending) do
         state.pending[item]=nil
-        if not item.Removed and (item.HasTag('mobilebattery') or item.HasTag('reactorfuel')) then
+        if isSource(item) then
             -- Defer until after item.created so changes during construction cannot duplicate entries.
             if not known[item] then sources[#sources+1]=item;known[item]=true end
         end

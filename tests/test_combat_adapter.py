@@ -128,6 +128,27 @@ class CombatAdapterTests(LuaCase):
             assert(U.powerSources(E)[1]==fuel and #U.powerSources(E)==1)
         ''')
 
+    def test_supply_index_recovers_when_registered_group_disappears(self):
+        self.lua.execute('''
+            local U=require('AegisCombat.util')
+            local cell={HasTag=function(tag) return tag=='mobilebattery' end}
+            local hooks,lookups,reads={},0,0
+            local E={Item={ItemList=function(_,previous)
+                if not previous then reads=reads+1;return cell end
+            end},Util={RegisterItemGroup=function() end,GetItemGroup=function()
+                lookups=lookups+1
+                if lookups==1 then return {} end
+                error("couldn't find the specified groupName")
+            end},Hook={Add=function(event,_,fn) hooks[event]=fn end,Patch=function() end,HookMethodType={After=2}}}
+            assert(#U.powerSources(E)==0)
+            assert(U.powerSources(E)[1]==cell)
+            assert(U.powerSources(E)[1]==cell and reads==1 and lookups==2)
+            hooks.roundEnd()
+            local fuel={HasTag=function(tag) return tag=='reactorfuel' end}
+            hooks['item.created'](fuel)
+            assert(U.powerSources(E)[1]==fuel and #U.powerSources(E)==1)
+        ''')
+
     def test_owner_transition_cancels_partial_charge(self):
         self.lua.execute('''
             state=G.state(gun); state.owner={ID=1};state.chargeStarted=5
